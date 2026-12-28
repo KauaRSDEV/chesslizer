@@ -452,7 +452,7 @@ function begin(going, train, fen) {
   if (!gid) gid = Date.now().toString(36); if (camOn && !fromVideo && gravar.on) Filme.Rec.begin(gid, { ...names }); else Filme.Rec.end();
   if (clk && !going) clk.turn = game.turn(); sg.wipe(); proof.told = proof.warn = false; taught = ''; sync(); sharp = false; et = -1e9; if (camOn) proof(begin.said);
   said = moves.length - 1; if (!fromVideo) { wake(); if (!botTurn()) say('move', bot || !moves.length ? 'Pode começar' : 'Partida retomada'); }
-  $('stat').textContent = camOn ? STAT.none : 'Toque a peça e depois a casa.'; $('pause').hidden = $('fix').hidden = !camOn;
+  $('stat').textContent = camOn ? STAT.none : 'Arraste a peça, ou toque nela e depois na casa.'; $('pause').hidden = $('fix').hidden = !camOn;
   $('res').value = result; show('play'); eng.poke(); drawLive(); if (camOn) loop(); askBot(); coachStep();
 }
 /* confere o tipo de cada peça no começo da partida e aproveita para conhecer as peças de quem joga */
@@ -567,7 +567,7 @@ function board(el, fen, o) {
     const c = s => { let x = s.charCodeAt(0) - 97, y = 8 - s[1]; if (o.flip) { x = 7 - x; y = 7 - y; } return [x + 0.5, y + 0.5]; }, [a, b] = [c(ar.slice(0, 2)), c(ar.slice(2, 4))], L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L, e = [b[0] - ux * 0.35, b[1] - uy * 0.35];
     return `<g fill="${col}" stroke="none" opacity=".9"><path d="M${a[0] + ux * 0.42} ${a[1] + uy * 0.42}L${e[0]} ${e[1]}" stroke="${col}" stroke-width=".17"/><path d="M${b[0]} ${b[1]}L${e[0] - uy * 0.25} ${e[1] + ux * 0.25}L${e[0] + uy * 0.25} ${e[1] - ux * 0.25}z"/></g>`;
   }).join('') + '</svg>';
-  el.innerHTML = h;
+  el.innerHTML = h; if (el.refaz) el.refaz();
 }
 /* material: peças que cada lado capturou e quem está na frente (peão 1, cavalo e bispo 3, torre 5, dama 9) */
 const PCSS = Object.fromEntries(Object.entries(PIECES).map(([k, v]) => [k, `url("data:image/svg+xml,${encodeURIComponent(v)}")`]));
@@ -591,7 +591,7 @@ function list(el, cur, notes) {
 const pts = e => !e ? '' : e.lines[0].mate !== undefined ? e.lines[0].mate ? (e.lines[0].mate < 0 ? '-' : '') + 'M' + Math.abs(e.lines[0].mate) : '#' : (e.lines[0].cp > 0 ? '+' : e.lines[0].cp < 0 ? '-' : '') + (Math.abs(e.lines[0].cp) / 100).toFixed(1).replace('.', ',');
 const IRR = '<span class="tag irr">Fora da regra</span>', still = matchMedia('(prefers-reduced-motion:reduce)'), seenAt = {};
 function slide(el, m, key) { // só anima quando o lance é novo naquela tela
-  const k = m ? m.after : ''; if (seenAt[key] === k) return; const had = seenAt[key] !== undefined; seenAt[key] = k; if (!m || !had || still.matches || !el.animate) return;
+  const k = m ? m.after : ''; if (seenAt[key] === k) return; const had = seenAt[key] !== undefined; seenAt[key] = k; if (!m || !had || still.matches || !el.animate || Arrasta.agora) return;
   const A = el.querySelector(`[data-s=${m.from}]`), B = el.querySelector(`[data-s=${m.to}]`), p = [...B.classList].find(c => c.startsWith('p-')); if (!p || !B.offsetWidth) return;
   const g = document.createElement('i'); g.className = 'gho ' + p; g.style.cssText = `left:${B.offsetLeft}px;top:${B.offsetTop}px;width:${B.offsetWidth}px;height:${B.offsetHeight}px`; el.append(g); B.classList.add('hid');
   g.animate([{ transform: `translate(${A.offsetLeft - B.offsetLeft}px,${A.offsetTop - B.offsetTop}px)` }, { transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.22,1,.36,1)' }).finished.catch(() => {}).then(() => { g.remove(); B.classList.remove('hid'); });
@@ -613,6 +613,8 @@ $('lb').onclick = e => {
   if (sel && sel !== q && !(p && p.color === c.turn())) { const a = c.get(sel); shown = ''; heard.delete('i' + sel + q); ask({ type: 'illegal', from: sel, to: q, piece: a.type, bad: [], options: [] }); sel = null; return drawLive(); }
   sel = p && p.color === c.turn() && sel !== q ? q : null; drawLive();
 };
+/* com a câmera ligada quem manda é a mesa: rolar a tela com o dedo em cima de uma peça não pode virar lance */
+Arrasta($('lb'), { vez: () => view !== 'play' || over || ended() || camOn || fromVideo || botTurn() ? '' : game.turn() });
 const KEY = ['brilliant', 'great', 'miss', 'mistake', 'blunder'];
 const semNota = i => i < moves.length ? !!moves[i].irr || skip(i) || skip(i + 1) : skip(i), precisao = () => R.accuracy(fens.map((f, i) => evAt(i)), moves, semNota, Chess);
 const numero = i => Math.ceil(ply(i + 1) / 2) + (ply(i) % 2 ? '…' : '.'); let rz = ['', null];
@@ -743,7 +745,7 @@ show('setup');
   gravar.estado = () => state.partida();
   const buttons = el => [...el.querySelectorAll('button')].filter(b => !b.hidden && !b.disabled).map(b => ({ x: b.textContent, u: b.dataset.u, set: b.dataset.set }));
   const state = {
-    tela: () => ({ view, versao: '5.5.1', cam: camOn, video: fromVideo, w: vw, h: vh, grade: corners && camOn ? corners.map(p => [Math.round(p.x), Math.round(p.y)]) : null, ajuste: editing, lado: sideOk, mao: handOn, msg: txt('msg'), ruim: $('msg').classList.contains('bad'), guardada: !!stored(), rec: view === 'review' && gravar.info ? { mb: Math.round(gravar.info.bytes / 1e5) / 10, id: gid } : null, pratica: Learn.cam, de: Learn.from, meio: Learn.mid, bt: view === 'play' ? [] : ['turn', 'lnCal', 'lsCam'].filter(i => !$(i).hidden && !$(i).closest('[hidden]')).map(i => [i, $(i).textContent]), prof: +$('lvl').value }),
+    tela: () => ({ view, versao: '5.6', cam: camOn, video: fromVideo, w: vw, h: vh, grade: corners && camOn ? corners.map(p => [Math.round(p.x), Math.round(p.y)]) : null, ajuste: editing, lado: sideOk, mao: handOn, msg: txt('msg'), ruim: $('msg').classList.contains('bad'), guardada: !!stored(), rec: view === 'review' && gravar.info ? { mb: Math.round(gravar.info.bytes / 1e5) / 10, id: gid } : null, pratica: Learn.cam, de: Learn.from, meio: Learn.mid, bt: view === 'play' ? [] : ['turn', 'lnCal', 'lsCam'].filter(i => !$(i).hidden && !$(i).closest('[hidden]')).map(i => [i, $(i).textContent]), prof: +$('lvl').value }),
     partida: () => {
       const n = moves.length, bm = botTurn() && !fromVideo ? botMove() : null; let op = ''; for (let i = 1; i <= n; i++) { const o = OPENINGS[R.hash(R.epd(fens[i]))]; if (o) op = o; }
       return { ini: fens[0], montada: !!begun, nomes: names, bot: bot && { r: bot.r, c: bot.c, n: Bot.tier(bot.r).name }, res: result, fim: !!ended(), xeque: !ended() && game.inCheck(), vez: game.turn(), abertura: op, treino: !!coach,

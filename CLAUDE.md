@@ -1,6 +1,6 @@
 # Chesslizer
 
-App Android que lê um tabuleiro de xadrez de verdade pela câmera do celular, classifica os lances e revisa a partida. Tem um app irmão para Linux (Zorin OS), ligado ao celular pelo Wi-Fi. É usado com o celular num tripé. Versão atual: **5.5.1** (versionCode 18), de 28/12/2026.
+App Android que lê um tabuleiro de xadrez de verdade pela câmera do celular, classifica os lances e revisa a partida. Tem um app irmão para Linux (Zorin OS), ligado ao celular pelo Wi-Fi. É usado com o celular num tripé. Versão atual: **5.6** (versionCode 19), de 28/12/2026.
 
 Fale com o dono em português do Brasil. Entregue sempre os instaladores prontos e diga o que foi e o que não foi testado.
 
@@ -35,6 +35,7 @@ Tudo é JavaScript sem framework, num WebView. Não edite `site/`, `pcapp/pc/` n
 | `src/filme.js`, `filme.css` | vídeo animado, gravação da câmera e a tela dos dois (WebCodecs e MP4 próprio) |
 | `src/elo.js` | conversa com o notebook, vista do celular |
 | `src/maia.js`, `bot.js` | bot: Maia-3 até 2450, Stockfish acima disso |
+| `src/arrasta.js` | arrastar peça com o dedo. Só transforma o gesto em dois toques; as regras ficam em quem cuida do tabuleiro |
 | `src/learn.js`, `lessons.js` | mentor Brasa e lições |
 | `src/puzzle.js`, `forge.js` | puzzles, treino do dia e fábrica de puzzles novos |
 | `src/sound.js`, `clock.js`, `save.js` | voz, bipe, vibração, cronômetro e progresso |
@@ -105,6 +106,7 @@ node nota/concorda.js nota/reais_completo.jsonl nota/reais_leve.jsonl   # quanto
 - O notebook tem o modo só com câmera e tabuleiro, sem dica nem avaliação.
 - Tocar na logo volta ao início nos dois apps.
 - No notebook a peça se arrasta em todo tabuleiro em que se joga na tela (Jogar, Aprender e Puzzles), e o clique em duas casas continua valendo. O botão direito só marca a casa ao soltar, se o mouse não saiu dela.
+- No celular a peça também se arrasta com o dedo, e os dois toques continuam valendo. Com a câmera ligada o arrastar fica desligado, para rolar a tela não virar lance.
 - Setas e marcações do notebook usam as teclas do Chess.com. Pré-jogada só existe contra o bot e sem câmera: com o tabuleiro de verdade, quem manda é a mesa.
 - As peças estão aprovadas, não redesenhe: detalhes dourados, cavalo com dentinhos e chifre e sem sobrancelha, bispo com a boca aberta.
 - Visual: superfícies neutras, um só destaque dourado (`#d9a648`), grade de 4 px, nada de enfeite nem emoji. Um botão dourado por tela sempre que der.
@@ -130,6 +132,7 @@ Precisam de `pip install playwright chess opencv-python-headless numpy pillow to
 | `elo10.py` * | o histórico no notebook, abrindo a revisão, e PGN enviado por ele |
 | `elo11.py` | setas, marcações, arrastar peça e pré-jogadas no notebook, com mouse. As regras: `node pcapp/anota_u.js` (na raiz) |
 | `elo12.py`, `elo13.py` | arrastar peça no notebook em todo lugar em que se joga na tela: lição, puzzles, dois jogadores e bot; `elo13` passa por cada tipo de exercício |
+| `dedo.py`, `dedo2.py` * | arrastar com o dedo no celular: dois jogadores, bot, promoção, puzzles e lições; `dedo2` confere que com a câmera ligada o dedo não joga |
 | `filme.py`, `filme2.py` | vídeo animado, falha do codificador, salvar em pedaços |
 | `telas.py`, `telasn.py` * | fotos das telas para olhar o design |
 | `aprender.py` * | o quadro da câmera na aba Aprender |
@@ -148,6 +151,8 @@ Scripts de `test/` fora dessa tabela são de versões antigas e podem depender d
 - No Chromium aberto pode faltar H.264; o vídeo cai para VP9.
 
 ## Situação
+
+A 5.6 (28/12/2026) levou o arrastar para o celular, com o dedo, em Jogar, Aprender e Puzzles (`src/arrasta.js`). No notebook nada mudou além do número da versão. Conferido no moto g86, com gestos de verdade pelo app de teste: partida com roque e um puzzle, com o celular deitado.
 
 A 5.5.1 (28/12/2026) fez a peça subir na mão ao apertar o botão, levou o arrastar para Aprender e Puzzles no notebook e passou a marcar a casa só quando o clique termina. O celular só mudou num ponto: diz ao notebook de quem é a vez na lição (`data-vez` em `#lsB`).
 

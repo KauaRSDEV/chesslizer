@@ -117,7 +117,7 @@ const XS = [0, 40, 80, 120, 80, 40, 0, 40, 80, 120]; // as casas se encostam pel
   }
   // peça que desliza de uma casa para outra
   function glide(a, b, ms, src) {
-    const el = $('lsB'), A = el.querySelector(`[data-s=${a}]`), B = el.querySelector(`[data-s=${b}]`); if (!A || !B || calm() || !el.animate) return Promise.resolve();
+    const el = $('lsB'), A = el.querySelector(`[data-s=${a}]`), B = el.querySelector(`[data-s=${b}]`); if (!A || !B || calm() || !el.animate || (root.Arrasta.agora && !src)) return Promise.resolve();
     const from = src ? A : B, p = [...from.classList].find(c => c.startsWith('p-')); if (!p) return Promise.resolve();
     const g = document.createElement('i'), dx = A.offsetLeft - B.offsetLeft, dy = A.offsetTop - B.offsetTop; g.className = 'gho ' + p; g.style.cssText = `left:${B.offsetLeft}px;top:${B.offsetTop}px;width:${B.offsetWidth}px;height:${B.offsetHeight}px`; el.append(g); from.classList.add('hid');
     return g.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: ms || 260, easing: 'cubic-bezier(.3,.7,.3,1)' }).finished.catch(() => {}).then(() => { g.remove(); from.classList.remove('hid'); });
@@ -380,6 +380,7 @@ const XS = [0, 40, 80, 120, 80, 40, 0, 40, 80, 120]; // as casas se encostam pel
     $('lnRt').oninput = e => { S.rate = +e.target.value; save(); coach(); }; for (const n of ['coach', 'col']) for (const e of document.querySelectorAll(`input[name=ln${n}]`)) e.onchange = () => { S[n] = e.value; save(); coach(); }; coach();
     $('lnStart').onclick = () => { if (S.cam && !K.cam.on) { scrollTo(0, 0); return K.msg('Abra a câmera para jogar no tabuleiro, ou escolha "Na tela".', true); } K.train({ r: S.rate, c: other(S.col === 'r' ? 'wb'[Math.floor(Math.random() * 2)] : S.col), s: 'normal', m: S.coach }); camLost(); };
     $('lsB').onclick = e => { const q = e.target.closest('[data-s]'); if (q && s) tapBoard(q.dataset.s); }; $('lsQ').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) answer(b); };
+    root.Arrasta($('lsB'), { vez: () => run && s && !run.cam ? $('lsB').dataset.vez || '' : '', avisa: true });
     $('lsHint').onclick = hint; $('lsX').onclick = leave; $('lsBack').onclick = leave;
     $('lsGo').onclick = () => { if (!s) return; if (s.st.t === 'say' || s.done) return next(); if (s.reset) { const e = s.errs, k = run.steps[run.i]; enter(); s.errs = e; return void k; } retry(); };
     $('lsScr').onclick = () => { if (!s || run.phase !== 'setup') return; const tr = K.cam.tr, img = K.grab(); if (!img) return; const y = run.eye; if (y && y.r) E.learn(y.r.o, V.placement(s.fen)); tr.ref ? tr.place(s.fen) : tr.first(img, s.fen); placed(); }; // quem montou garante: o leitor aprende com isso

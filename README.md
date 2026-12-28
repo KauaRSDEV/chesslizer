@@ -12,7 +12,7 @@ Tudo roda no aparelho, sem conta e sem internet.
 - Joga contra você com a [Maia-3](https://github.com/CSSLab/maia-platform-frontend), que imita jogadores humanos de 250 a 2450 de rating. Acima disso, quem joga é o Stockfish.
 - Revisa a partida com o Stockfish: nota de cada lance, precisão, momentos decisivos e um resumo escrito.
 - Guarda o histórico, com filtros, evolução da precisão e aberturas. Aceita partidas em PGN.
-- Tem lições, puzzles e um mentor que explica os lances.
+- Tem lições, puzzles e um mentor que explica os lances. Na tela, as peças se arrastam com o dedo.
 - No computador, mostra a câmera ao vivo e usa o Stockfish completo. As peças se arrastam com o mouse nas partidas, lições e puzzles. Dá para traçar setas, marcar casas e deixar pré-jogadas prontas contra o bot.
 
 ## Como construir

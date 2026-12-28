@@ -22,7 +22,7 @@
   }
   function read(el, M) {
     if (el.nodeType === 3) return el.data.trim() ? el.data : el.data ? ' ' : null; if (el.nodeType !== 1 || el.hidden || SKIP.test(el.tagName) || (el.dataset && el.dataset.cel !== undefined) || el.type === 'file' || el.classList.contains('gho')) return null;
-    let i = ids.get(el); if (!i) ids.set(el, i = ++nid); M.set(i, el); const a = {}; for (const { name: k, value: v } of el.attributes) if (!k.startsWith('on')) a[k] = k === 'style' ? look(v) : k === 'class' ? v.replace(/\b(hid|in)\b/g, '').trim() : v;
+    let i = ids.get(el); if (!i) ids.set(el, i = ++nid); M.set(i, el); const a = {}; for (const { name: k, value: v } of el.attributes) if (!k.startsWith('on')) a[k] = k === 'style' ? look(v) : k === 'class' ? v.replace(/\b(hid|in|indo|alvo)\b/g, '').trim() : v;
     if (el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA') { if (el.type === 'checkbox' || el.type === 'radio') a.checked = el.checked; else a.value = el.value; }
     const c = []; for (const n of el.childNodes) { const r = read(n, M); if (r !== null) c.push(r); } return [i, el.tagName.toLowerCase(), a, c];
   }

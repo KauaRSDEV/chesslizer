@@ -1,6 +1,6 @@
 #!/bin/bash
 # monta o pacote do Zorin OS / Ubuntu: janela (Electron) + a mesma página do notebook
-set -e; cd "$(dirname "$0")"; E=${1:-$PWD/../ferramentas/electron}; V=5.5.1; R=$PWD/../ferramentas/deb; Z=${Z:-9}
+set -e; cd "$(dirname "$0")"; E=${1:-$PWD/../ferramentas/electron}; V=5.6.0; R=$PWD/../ferramentas/deb; Z=${Z:-9}
 (cd .. && node pcapp/monta.js); rm -rf $R; O=$R/opt/Chesslizer; mkdir -p $O $R/DEBIAN $R/usr/share/applications $R/usr/bin $R/usr/share/doc/chesslizer
 cp -r $E/. $O/; mv $O/electron $O/chesslizer; rm -f $O/resources/default_app.asar; find $O/locales -type f ! -name 'pt-BR.pak' ! -name 'en-US.pak' -delete
 mkdir -p $O/resources/app; cp shell/package.json shell/main.js shell/preload.js $O/resources/app/; cp -r pc $O/resources/app/pc; cp -r motor $O/resources/motor
