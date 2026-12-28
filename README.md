@@ -13,7 +13,7 @@ Tudo roda no aparelho, sem conta e sem internet.
 - Revisa a partida com o Stockfish: nota de cada lance, precisão, momentos decisivos e um resumo escrito.
 - Guarda o histórico, com filtros, evolução da precisão e aberturas. Aceita partidas em PGN.
 - Tem lições, puzzles e um mentor que explica os lances.
-- No computador, mostra a câmera ao vivo e usa o Stockfish completo. Dá para traçar setas, marcar casas e deixar pré-jogadas prontas contra o bot.
+- No computador, mostra a câmera ao vivo e usa o Stockfish completo. As peças se arrastam com o mouse nas partidas, lições e puzzles. Dá para traçar setas, marcar casas e deixar pré-jogadas prontas contra o bot.
 
 ## Como construir
 

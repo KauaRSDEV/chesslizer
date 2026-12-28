@@ -1,6 +1,6 @@
 # Chesslizer
 
-App Android que lê um tabuleiro de xadrez de verdade pela câmera do celular, classifica os lances e revisa a partida. Tem um app irmão para Linux (Zorin OS), ligado ao celular pelo Wi-Fi. É usado com o celular num tripé. Versão atual: **5.5** (versionCode 17), de 28/12/2026.
+App Android que lê um tabuleiro de xadrez de verdade pela câmera do celular, classifica os lances e revisa a partida. Tem um app irmão para Linux (Zorin OS), ligado ao celular pelo Wi-Fi. É usado com o celular num tripé. Versão atual: **5.5.1** (versionCode 18), de 28/12/2026.
 
 Fale com o dono em português do Brasil. Entregue sempre os instaladores prontos e diga o que foi e o que não foi testado.
 
@@ -104,6 +104,7 @@ node nota/concorda.js nota/reais_completo.jsonl nota/reais_leve.jsonl   # quanto
 - Aviso de lance inválido é opcional. Voz, bipe e vibração são ajustáveis, e o bipe é alto.
 - O notebook tem o modo só com câmera e tabuleiro, sem dica nem avaliação.
 - Tocar na logo volta ao início nos dois apps.
+- No notebook a peça se arrasta em todo tabuleiro em que se joga na tela (Jogar, Aprender e Puzzles), e o clique em duas casas continua valendo. O botão direito só marca a casa ao soltar, se o mouse não saiu dela.
 - Setas e marcações do notebook usam as teclas do Chess.com. Pré-jogada só existe contra o bot e sem câmera: com o tabuleiro de verdade, quem manda é a mesa.
 - As peças estão aprovadas, não redesenhe: detalhes dourados, cavalo com dentinhos e chifre e sem sobrancelha, bispo com a boca aberta.
 - Visual: superfícies neutras, um só destaque dourado (`#d9a648`), grade de 4 px, nada de enfeite nem emoji. Um botão dourado por tela sempre que der.
@@ -128,6 +129,7 @@ Precisam de `pip install playwright chess opencv-python-headless numpy pillow to
 | `historico.py` | PGN de verdade na revisão completa, aba Partidas, filtros, voltar e apagar |
 | `elo10.py` * | o histórico no notebook, abrindo a revisão, e PGN enviado por ele |
 | `elo11.py` | setas, marcações, arrastar peça e pré-jogadas no notebook, com mouse. As regras: `node pcapp/anota_u.js` (na raiz) |
+| `elo12.py`, `elo13.py` | arrastar peça no notebook em todo lugar em que se joga na tela: lição, puzzles, dois jogadores e bot; `elo13` passa por cada tipo de exercício |
 | `filme.py`, `filme2.py` | vídeo animado, falha do codificador, salvar em pedaços |
 | `telas.py`, `telasn.py` * | fotos das telas para olhar o design |
 | `aprender.py` * | o quadro da câmera na aba Aprender |
@@ -146,6 +148,8 @@ Scripts de `test/` fora dessa tabela são de versões antigas e podem depender d
 - No Chromium aberto pode faltar H.264; o vídeo cai para VP9.
 
 ## Situação
+
+A 5.5.1 (28/12/2026) fez a peça subir na mão ao apertar o botão, levou o arrastar para Aprender e Puzzles no notebook e passou a marcar a casa só quando o clique termina. O celular só mudou num ponto: diz ao notebook de quem é a vez na lição (`data-vez` em `#lsB`).
 
 A 5.5 (28/12/2026) trouxe setas, casas marcadas, arrastar peça e pré-jogadas no notebook, e a nota por parte da partida só com 4 lances ou mais. Também corrigiu os botões de navegar na revisão do notebook, que ignoravam o clique em cima do ícone.
 

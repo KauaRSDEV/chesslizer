@@ -15,6 +15,7 @@ with sync_playwright() as p:
     g.evaluate("""()=>{window.__fila=[];window.__app.Bot.think=(C,fen)=>new Promise(r=>{const t=setInterval(()=>{if(__fila.length){clearInterval(t);r(__fila.shift())}},40)})}"""); solta=lambda u:g.evaluate("u=>__fila.push(u)",u)
     m.ate(lambda:n.is_visible('#novo'),5); n.click('input[name=modo][value=bot] + span'); n.click('input[name=cor][value=w] + span'); m.gira(.5); n.click('#semC'); ok('partida só na tela',m.ate(lambda:n.is_visible('#tab'),6))
     leva('g1','f3','right'); clica('e5','right'); clica('d5','right',tecla='Shift'); leva('c1','g5','right',tecla='Alt'); m.gira(.2); ok('duas setas',setas()==2); ok('casa vermelha e casa verde',marcas()=='d5#4c9f38,e5#e0463a'); n.screenshot(path='an0.png'); ok('riscar não joga',L()==0)
+    A=xy('g1'); B=xy('h3'); n.mouse.move(*A); n.mouse.down(button='right'); m.gira(.15); ok('apertar ainda não pinta','g1' not in marcas()); n.mouse.move(*B,steps=4); m.gira(.1); ok('a seta aparece durante o traço',setas()==3 and 'g1' not in marcas()); n.mouse.move(*A,steps=4); n.mouse.up(button='right'); m.gira(.15); ok('sair e voltar não marca nem traça',setas()==2 and 'g1' not in marcas())
     leva('g1','f3','right'); clica('e5','right'); ok('repetir apaga só aquele',setas()==1 and marcas()=='d5#4c9f38'); leva('b1','c3','right')
     leva('e2','e4'); ok('arrastar joga',m.ate(lambda:L()==1,4)); m.gira(.4); ok('posição nova sem riscos',setas()==0 and marcas()=='')
     # pré-jogadas enquanto o bot pensa

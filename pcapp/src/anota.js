@@ -28,24 +28,34 @@
     return `<g fill="${c}" opacity="${op}"><path d="M${r(a[0] + i[0] * .42)} ${r(a[1] + i[1] * .42)}${L ? `L${r(q[0])} ${r(q[1])}` : ''}L${r(e[0])} ${r(e[1])}" fill="none" stroke="${c}" stroke-width=".17"/><path d="M${r(b[0])} ${r(b[1])}L${r(e[0] - uy * .25)} ${r(e[1] + ux * .25)}L${r(e[0] + uy * .25)} ${r(e[1] - ux * .25)}z"/></g>`;
   }
 
-  /* mouse: botão direito (ou o esquerdo, com Anotar ligado) risca; o esquerdo arrasta peça. o: gira, anotando, cancela, risca, rascunho, pega, solta */
+  /* a peça na mão, com o centro no cursor */
+  function voa(b, e) { const w = b.getBoundingClientRect().width, f = document.createElement('i'), vai = (x, y) => { f.style.transform = `translate(${x - w / 2}px,${y - w / 2}px)`; }; f.className = 'voa ' + [...b.classList].filter(c => c.startsWith('p-')).join(' '); f.style.width = f.style.height = w + 'px'; vai(e.clientX, e.clientY); document.body.append(f); return { vai, tira: () => f.remove() }; }
+
+  /* mouse: botão direito (ou o esquerdo, com Anotar ligado) risca; o esquerdo arrasta peça.
+     o: gira, anotando, cancela, risca, rascunho, sel, pega, comeca, solta. pega diz 2 se a peça sobe já ao apertar e 1 se só depois de o mouse andar.
+     A casa só é marcada ao soltar, e só se o mouse não saiu dela: sair e voltar é desistir da seta. */
   function mouse(el, o) {
     let g = null, comeu = false; const casa = e => { const r = el.getBoundingClientRect(); let x = Math.floor((e.clientX - r.left) / r.width * 8), y = Math.floor((e.clientY - r.top) / r.height * 8); if (x < 0 || y < 0 || x > 7 || y > 7) return ''; if (o.gira()) { x = 7 - x; y = 7 - y; } return sq(y * 8 + x); };
-    const fim = () => { if (!g) return; if (g.f) g.f.remove(); el.classList.remove('leva'); for (const b of el.querySelectorAll('.indo')) b.classList.remove('indo'); g = null; o.rascunho(null); };
-    el.addEventListener('contextmenu', e => e.preventDefault());
+    const limpaC = () => { for (const b of el.querySelectorAll('.indo,.alvo')) b.classList.remove('indo', 'alvo'); };
+    const marca = () => { if (!g || !g.f) return; limpaC(); const a = el.querySelector(`[data-s="${g.de}"]`), b = g.para && el.querySelector(`[data-s="${g.para}"]`); if (a) a.classList.add('indo'); if (b) b.classList.add('alvo'); };
+    const fim = () => { if (!g) return; if (g.f) g.f.tira(); el.classList.remove('leva'); limpaC(); const r = g.r; g = null; if (r) o.rascunho(null); };
+    const ergue = e => { const b = el.querySelector(`[data-s="${g.de}"]`); if (!b) return fim(); el.setPointerCapture(e.pointerId); g.f = voa(b, e); g.para = casa(e); el.classList.add('leva'); o.comeca(g.de); marca(); };
+    el.refaz = marca; /* quem redesenha o tabuleiro no meio do arraste chama isto */
+    el.addEventListener('contextmenu', e => e.preventDefault()); el.addEventListener('dragstart', e => e.preventDefault());
     el.addEventListener('pointerdown', e => {
       comeu = false; if (g) return fim(); const q = casa(e); if (!q) return; const risco = e.button === 2 || (e.button === 0 && o.anotando());
-      if (risco) { e.preventDefault(); el.setPointerCapture(e.pointerId); if (e.button === 2 && o.cancela()) return; g = { r: true, de: q, para: q, id: e.pointerId }; o.rascunho({ de: q, para: q, k: cor(e, false) }); }
-      else if (e.button === 0 && o.pega(q)) g = { de: q, x: e.clientX, y: e.clientY, id: e.pointerId };
+      if (risco) { e.preventDefault(); el.setPointerCapture(e.pointerId); if (e.button === 2 && o.cancela()) return; g = { r: true, de: q, para: q, id: e.pointerId }; return; }
+      const n = e.button === 0 ? o.pega(q) : 0; if (!n) return; g = { de: q, x: e.clientX, y: e.clientY, id: e.pointerId, era: o.sel() === q }; if (n > 1) ergue(e);
     });
     el.addEventListener('pointermove', e => {
-      if (!g || e.pointerId !== g.id) return; if (g.r) { const q = casa(e); if (q !== g.para) { g.para = q; o.rascunho(q ? { de: g.de, para: q, k: cor(e, q !== g.de) } : null); } return; }
-      if (!g.f) { if (Math.hypot(e.clientX - g.x, e.clientY - g.y) < 6) return; const b = el.querySelector(`[data-s="${g.de}"]`); if (!b) return fim(); el.setPointerCapture(e.pointerId); const w = b.getBoundingClientRect().width; g.f = document.createElement('i'); g.f.className = 'voa ' + [...b.classList].filter(c => c.startsWith('p-')).join(' '); g.f.style.width = g.f.style.height = w + 'px'; g.w = w; document.body.append(g.f); el.classList.add('leva'); o.comeca(g.de); }
-      const b = el.querySelector(`[data-s="${g.de}"]`); if (b) b.classList.add('indo'); g.f.style.transform = `translate(${e.clientX - g.w / 2}px,${e.clientY - g.w / 2}px)`;
+      if (!g || e.pointerId !== g.id) return; if (!e.buttons) return fim(); const q = casa(e);
+      if (g.r) { if (q !== g.para) { g.para = q; if (q !== g.de) g.saiu = true; o.rascunho(q && q !== g.de ? { de: g.de, para: q, k: cor(e, true) } : null); } return; }
+      if (g.f && e.buttons & 2) { comeu = true; return fim(); }
+      if (!g.f) { if (Math.hypot(e.clientX - g.x, e.clientY - g.y) < 6) return; ergue(e); if (!g) return; } g.f.vai(e.clientX, e.clientY); if (q !== g.para) { g.para = q; marca(); }
     });
-    el.addEventListener('pointerup', e => { if (!g || e.pointerId !== g.id) return; const { r, de, f } = g, q = casa(e), k = cor(e, q !== de); fim(); if (r) { comeu = e.button === 0; if (q) o.risca(de, q, k); } else if (f) { comeu = true; o.solta(de, q); } });
+    el.addEventListener('pointerup', e => { if (!g || e.pointerId !== g.id) return; const { r, de, f, era, saiu } = g, q = casa(e), k = cor(e, q !== de); fim(); if (r) { comeu = e.button === 0; if (q && !(q === de && saiu)) o.risca(de, q, k); } else if (f) { comeu = true; o.solta(de, q, era); } });
     el.addEventListener('pointercancel', fim); el.addEventListener('click', e => { if (comeu) { comeu = false; e.stopImmediatePropagation(); } }, true); return { fim, get ativo() { return !!g; } };
   }
-  const api = { COR, cor, nova, vazia, risca, limpa, alcance, depois, flecha, mouse };
+  const api = { COR, cor, nova, vazia, risca, limpa, alcance, depois, flecha, voa, mouse };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Anota = api;
 })(typeof window === 'undefined' ? globalThis : window);

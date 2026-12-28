@@ -112,6 +112,7 @@ const XS = [0, 40, 80, 120, 80, 40, 0, 40, 80, 120]; // as casas se encostam pel
   function draw(fen) {
     if (!s.fen) return; const c = !s.done && !s.lock && s.act, f = fen || s.fen;
     const dots = c && s.sel ? legal(s.fen).filter(m => m.from === s.sel).map(m => m.to) : null;
+    $('lsB').dataset.vez = c && !run.reply && (!run.phase || run.phase === 'act') ? s.me : ''; /* o notebook só deixa arrastar as peças de quem joga */
     K.board($('lsB'), f, { flip: s.me === 'b', hit: s.hit, sel: s.sel, dots, click: c || s.st.t === 'tap', arrows: s.arrows, mark: s.mark, good: s.found, no: s.out, ac: s.ac });
   }
   // peça que desliza de uma casa para outra
