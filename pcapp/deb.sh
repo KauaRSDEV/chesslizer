@@ -31,7 +31,7 @@ mkdir -p $R/usr/share/metainfo; cat > $R/usr/share/metainfo/br.chesslizer.mesa.m
   <name>Chesslizer</name>
   <summary>Use no notebook o Chesslizer do celular</summary>
   <metadata_license>CC0-1.0</metadata_license>
-  <project_license>GPL-3.0-or-later</project_license>
+  <project_license>AGPL-3.0-only</project_license>
   <description><p>O celular lê o tabuleiro de verdade pela câmera. O notebook mostra a câmera e a partida, analisa os lances com o Stockfish completo e abre as lições, os puzzles e os ajustes do celular pelo Wi-Fi da casa.</p></description>
   <launchable type="desktop-id">chesslizer.desktop</launchable>
   <provides><binary>chesslizer</binary></provides>
@@ -50,7 +50,7 @@ profile "chesslizer" "/opt/Chesslizer/chesslizer" flags=(unconfined) {
 }
 D
 cat > $R/usr/share/doc/chesslizer/copyright <<'D'
-Chesslizer para notebook. Código sob GPL-3.0-or-later.
+Chesslizer para notebook. Código sob AGPL-3.0-only.
 Usa Electron (MIT) e Chromium, com as licenças em /opt/Chesslizer/LICENSE e /opt/Chesslizer/LICENSES.chromium.html,
 chess.js (BSD-2-Clause) e as fontes Grenze e Grenze Gotisch (SIL OFL 1.1).
 A análise é do Stockfish 19, um programa à parte sob GPL-3.0, em /opt/Chesslizer/resources/motor, com a licença em Copying.txt.

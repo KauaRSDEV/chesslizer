@@ -11,7 +11,7 @@
   },
   "keywords": [],
   "author": "",
-  "license": "GPL-3.0-or-later",
+  "license": "AGPL-3.0-only",
   "dependencies": {
     "@fontsource/grenze": "^5.3.1",
     "@fontsource/grenze-gotisch": "^5.3.1",

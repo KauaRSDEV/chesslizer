@@ -169,4 +169,4 @@ make build ARCH=x86-64-universal COMP=gcc EXTRALDFLAGS="-static -Wl,--allow-mult
 
 ## Licenças
 
-Stockfish é GPLv3, Maia-3 é AGPLv3, puzzles e aberturas do Lichess são CC0, fontes Grenze são OFL. Se o app for distribuído para outras pessoas, o código precisa ir junto.
+O código do projeto é AGPLv3 (`LICENSE`), escolha do dono em 28/12/2026. Stockfish é GPLv3, Maia-3 é AGPLv3, puzzles e aberturas do Lichess são CC0, fontes Grenze são OFL. Se o app for distribuído para outras pessoas, o código precisa ir junto.

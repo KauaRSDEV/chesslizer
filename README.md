@@ -40,7 +40,11 @@ O mapa do código, as decisões e os testes estão no [CLAUDE.md](CLAUDE.md).
 - As gravações reais usadas para treinar e testar a leitura da câmera. Elas mostram a casa de quem joga. Os testes marcados com * no `CLAUDE.md` dependem delas.
 - A chave de assinatura e os instaladores prontos.
 
-## Licenças do que vem junto
+## Licença
+
+O Chesslizer usa a [AGPLv3](LICENSE). Você pode usar, mudar e distribuir o app. Se distribuir uma versão sua, ou oferecer uma pela rede, precisa liberar o código dela com a mesma licença.
+
+O que vem junto tem licença própria:
 
 | Parte | Licença |
 |---|---|

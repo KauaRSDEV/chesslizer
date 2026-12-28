@@ -1,1 +1,1 @@
-{ "name": "chesslizer", "productName": "Chesslizer", "version": "5.5.0", "description": "Acompanha no notebook a partida lida pelo celular", "main": "main.js", "author": "Chesslizer", "license": "GPL-3.0-or-later" }
+{ "name": "chesslizer", "productName": "Chesslizer", "version": "5.5.0", "description": "Acompanha no notebook a partida lida pelo celular", "main": "main.js", "author": "Chesslizer", "license": "AGPL-3.0-only" }
