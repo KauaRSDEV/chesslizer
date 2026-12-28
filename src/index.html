@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Chesslizer</title>
+<meta name="claude:search" content="Lê um tabuleiro de xadrez de verdade pela câmera do celular, dá nota aos lances durante a partida e revisa tudo no fim. Tem lições com um mentor, bot por rating e cronômetro. Roda o Stockfish no próprio aparelho. Visual de fantasia, com peças de marfim e bronze, dragões e mármore. Também conhecido como scanner de tabuleiro ou revisão de partida.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@CSS@</style>
+</head>
+<body>
+<header><div class="wrap"><h1><button id="logo" title="Voltar ao início">@MARK@<span>Chesslizer</span></button></h1><button id="set">Ajustes</button><button id="home" hidden>Sair</button><nav id="tabs" aria-label="Áreas do app"><button data-v="setup" aria-current="page">Jogar</button><button data-v="learn">Aprender</button><button data-v="puz">Puzzles</button><button data-v="hist">Partidas</button></nav></div></header>
+<main class="wrap">
+
+<div id="clock" hidden><div class="ck" id="ckb"><span></span><b></b></div><button id="ckp" aria-label="Pausar o cronômetro">Pausar</button><div class="ck" id="ckw"><span></span><b></b></div></div>
+<div id="foe" class="slab" hidden><i id="foePic" aria-hidden="true"></i><div><p id="foeT" class="dim"></p><b id="foeM" aria-live="polite"></b><p id="foeH"></p></div><button id="again">Repetir</button></div>
+<button id="today" hidden><i class="til" id="tdPic" aria-hidden="true"></i><span><b id="tdT">Treino de hoje</b><span id="tdS"></span></span><output id="tdN"></output></button>
+<section id="camWrap" class="col">
+  <div id="intro">@SCENE@<div class="slab"><h2>Aponte a câmera para o tabuleiro</h2><p>Prenda o celular no tripé, bem por cima. O tabuleiro tem de aparecer inteiro.</p><button id="open" class="go">Abrir câmera</button></div></div>
+  <div id="cam" hidden><video id="vid" playsinline muted></video><svg id="ov" role="img" aria-label="Contorno do tabuleiro sobre a câmera"></svg></div>
+  <div id="msg" class="note slab" aria-live="polite"></div>
+  <div id="afterCam" class="col" hidden>
+    <div class="row"><button id="turn" hidden>Trocar o lado das brancas</button><button id="hand">Ajustar à mão</button><select id="camSel" aria-label="Câmera" hidden></select></div>
+    <div id="handBox" class="col" hidden><div class="row"><button id="find">Achar sozinho</button><button id="snap">Encaixar nas linhas</button></div>
+    </div>
+  </div>
+  <button id="lnCal" class="go" hidden>A grade está certa</button>
+  <button id="lsCam" hidden>Reajustar a câmera</button>
+</section>
+
+<section id="learn" class="col" hidden>
+  <div id="lnTop" class="slab"><i id="lnPic" class="drg" aria-hidden="true"></i><p id="lnHi"></p><button id="lnGo" class="go">Começar</button></div>
+  <div id="lnStat" class="sta"></div>
+  <button id="lnErr" hidden></button>
+  <button id="lnPlay" aria-expanded="false" aria-controls="lnBox">Jogar uma partida com o mentor</button>
+  <div id="lnBox" class="slab" hidden>
+    <div class="opt"><span>O que eu faço durante a partida</span><div class="seg w4" role="radiogroup" aria-label="O que o mentor faz"><label><input type="radio" name="lncoach" value="dicas"><span>Dou dicas</span></label><label><input type="radio" name="lncoach" value="feedback"><span>Comento seus lances</span></label><label><input type="radio" name="lncoach" value="ambos" checked><span>Os dois</span></label><label><input type="radio" name="lncoach" value="pedir"><span>Só se você pedir</span></label></div><p class="dim" id="lnCd"></p></div>
+    <div class="opt"><label for="lnRt">Rating do adversário: <b id="lnRn"></b></label><input id="lnRt" type="range" min="250" max="2400" step="50" value="800"></div>
+    <div class="opt"><span>Você joga de</span><div class="seg" role="radiogroup" aria-label="Sua cor"><label><input type="radio" name="lncol" value="w" checked><span>Brancas</span></label><label><input type="radio" name="lncol" value="b"><span>Pretas</span></label><label><input type="radio" name="lncol" value="r"><span>Sorteio</span></label></div></div>
+    <button id="lnStart" class="go">Começar partida</button>
+  </div>
+  <div class="opt"><span>Onde você mexe as peças</span><div class="seg" role="radiogroup" aria-label="Onde praticar"><label><input type="radio" name="lnw" value="t" checked><span>Na tela</span></label><label><input type="radio" name="lnw" value="c"><span>No meu tabuleiro</span></label></div><p class="dim" id="lnWhere"></p></div>
+  <div id="units"></div>
+</section>
+<section id="puz" class="col" hidden>
+  <div class="opt"><span>Onde você resolve</span><div class="seg" role="radiogroup" aria-label="Onde resolver os puzzles"><label><input type="radio" name="pzw" value="t" checked><span>Na tela</span></label><label><input type="radio" name="pzw" value="c"><span>No meu tabuleiro</span></label></div><p class="dim" id="pzWhere"></p></div>
+  <div id="pzTop" class="slab"><div id="pzR" aria-label="Seu rating de puzzles"></div><p id="pzS" class="dim"></p><svg id="pzG" role="img" aria-label="Seu rating nos últimos puzzles"></svg></div>
+  <button id="pzGo" class="go">Resolver puzzles</button>
+  <button id="pzMy" hidden></button>
+  <h3>Treinar por tema</h3>
+  <div id="pzT" class="rows"></div>
+  <p id="pzB" class="dim"></p>
+</section>
+<section id="lesson" class="col" hidden>
+  <div class="lh"><button id="lsX">Sair</button><div id="lsRt" hidden></div><div class="pg" role="progressbar" aria-label="Andamento da lição" aria-valuemin="0" aria-valuemax="100"><i id="lsPg"></i></div><button id="lsSay" aria-pressed="false">Ouvir</button></div>
+  <div id="lsMain">
+    <div class="ms"><i id="lsPic" class="drg" aria-hidden="true"></i><p id="lsT" class="slab" aria-live="polite"></p></div>
+    <div class="frame" id="lsF"><div class="board" id="lsB"></div></div>
+    <div id="lsQ" class="col"></div>
+    <div id="lsBar"><p id="lsFb" aria-live="polite"></p><div class="row"><button id="lsScr" class="grow" hidden>Já montei, pode seguir</button><button id="lsHint">Dica</button><button id="lsGo" class="go grow">Continuar</button></div></div>
+  </div>
+  <div id="lsEnd" class="slab" hidden><i id="lsEPic" class="drg" aria-hidden="true"></i><h2 id="lsEH"></h2><div id="lsES"></div><p id="lsET"></p><p id="lsEX"></p><div class="row"><button id="lsNext" class="go"></button><button id="lsAgain">Refazer</button><button id="lsBack">Voltar à trilha</button></div></div>
+</section>
+
+<section id="hist" class="col" hidden>
+  <p id="hiV" class="slab" hidden>Nenhuma partida ainda. Quando você encerrar uma, ela entra aqui com a análise. Também dá para colar o PGN de uma partida do Chess.com ou do Lichess.</p>
+  <div id="hiC" class="col">
+    <div id="hiFi"><select id="hiQ" aria-label="Jogador"></select><select id="hiT" aria-label="Tipo de partida"><option value="">Tipo: todos</option><option value="bot">Contra o bot</option><option value="dois">Dois jogadores</option><option value="pgn">Por PGN</option></select><select id="hiR" aria-label="Resultado"><option value="">Resultado: todos</option><option value="v">Vitórias</option><option value="e">Empates</option><option value="d">Derrotas</option><option value="*">Em aberto</option></select></div>
+    <div class="slab col"><div id="hiN" class="sta"></div><div><svg id="hiG" role="img"></svg><p id="hiGT" class="dim"></p></div><div id="hiK"></div></div>
+    <div id="hiF" class="slab col"><h3>Precisão por parte da partida</h3><div id="hiFs"></div></div>
+    <div id="hiO" class="slab col"><h3>Aberturas mais jogadas</h3><div id="hiOs"></div></div>
+    <button id="hiPb" aria-expanded="false">Trazer uma partida pelo PGN</button>
+  </div>
+  <div id="hiP" class="slab col"><h3>Trazer uma partida pelo PGN</h3><textarea id="pgn" rows="3" aria-label="PGN" placeholder="1. e4 e5 2. Nf3 …" spellcheck="false"></textarea><p id="pgnM" class="dim" hidden></p><button id="load">Revisar este PGN</button></div>
+  <div id="hiD" class="col">
+    <div id="hiL" class="col"></div>
+    <button id="hiM" hidden></button>
+    <p id="hiB" class="dim" hidden></p>
+  </div>
+</section>
+
+<section id="setup" class="col">
+  <div class="two">
+    <div class="col">
+      <div class="seg" role="radiogroup" aria-label="Modo de jogo"><label><input type="radio" name="mode" value="two" checked><span>Dois jogadores</span></label><label><input type="radio" name="mode" value="bot"><span>Contra o bot</span></label></div>
+      <div id="two" class="row"><div class="opt grow"><label for="nw">Quem joga de brancas</label><input id="nw" type="text" maxlength="24" value="Brancas"></div><div class="opt grow"><label for="nb">Quem joga de pretas</label><input id="nb" type="text" maxlength="24" value="Pretas"></div></div>
+      <div id="botSet" class="slab" hidden>
+        <div class="foe"><i id="botPic" aria-hidden="true"></i><div><b id="botName"></b><p id="botAbout"></p></div><output id="botNum" for="rate"></output></div>
+        <div class="rng"><button id="rDown" aria-label="Diminuir 50 pontos">−</button><input id="rate" type="range" min="250" max="3200" step="50" value="800" aria-label="Rating do bot"><button id="rUp" aria-label="Aumentar 50 pontos">+</button></div>
+        <p class="dim">Vai de 250 a 3200, como no Chess.com. A força é aproximada. Se ficar fácil ou difícil demais, mexa de 100 em 100.</p>
+        <div class="opt"><label for="sty">Personalidade</label><select id="sty"></select><p class="dim" id="styD"></p></div>
+        <div class="opt"><span>Você joga de</span><div class="seg" role="radiogroup" aria-label="Sua cor"><label><input type="radio" name="col" value="w" checked><span>Brancas</span></label><label><input type="radio" name="col" value="b"><span>Pretas</span></label><label><input type="radio" name="col" value="r"><span>Sorteio</span></label></div></div>
+        <p>No tabuleiro de verdade, você mexe as suas peças e as dele. O app fala o lance do bot e a câmera confere.</p>
+      </div>
+      <div class="opt"><span>Posição de partida</span><div class="seg" role="radiogroup" aria-label="Posição de partida"><label><input type="radio" name="pos" value="i" checked><span>Inicial</span></label><label><input type="radio" name="pos" value="m"><span>Montada por mim</span></label></div><p class="dim" id="posHint" hidden>Monte as peças como quiser. A câmera lê o tabuleiro, você confere na tela e joga ou analisa dali.</p></div>
+      <div class="opt"><label for="tc">Cronômetro automático</label><select id="tc"><option value="">Sem cronômetro</option><option value="1|0">1 minuto</option><option value="3|2">3 minutos + 2 s por lance</option><option value="5|0">5 minutos</option><option value="10|0">10 minutos</option><option value="15|10">15 minutos + 10 s por lance</option><option value="30|0">30 minutos</option><option value="c">Escolher o tempo</option></select></div>
+      <div id="tcOwn" class="row" hidden><div class="opt grow"><label for="tcMin">Minutos para cada um</label><input id="tcMin" type="number" inputmode="numeric" min="1" max="180" value="20"></div><div class="opt grow"><label for="tcInc">Segundos por lance</label><input id="tcInc" type="number" inputmode="numeric" min="0" max="60" value="5"></div></div>
+      <p class="dim" id="tcHint" hidden>O relógio passa a vez quando a câmera vê a peça parar na casa nova. O tempo só corre a partir do primeiro lance das brancas.</p>
+      <button id="resume" hidden>Continuar a última partida</button>
+      <p class="dim" id="startHint">Sem câmera, você toca os lances na tela e a análise funciona igual.</p>
+    </div>
+    <div class="col">
+      <div id="phBox" class="col" hidden><h3>Últimas partidas</h3><div id="ph" class="rows"></div><button id="phM">Ver o histórico</button></div>
+      <h3>Rever uma partida que já aconteceu</h3>
+      <div class="row"><label class="file" for="file">Ler um vídeo gravado</label><input id="file" type="file" accept="video/*" style="position:absolute;opacity:0;width:1px;height:1px"><button id="sample">Ver um exemplo</button></div>
+      <p class="dim">Se a câmera não abrir no app, grave a partida com a câmera normal do celular, no tripé, e escolha o vídeo aqui.</p>
+    </div>
+  </div>
+  <div id="bar0"><button id="start" class="go">Abrir câmera</button><button id="noCam">Sem câmera</button></div>
+</section>
+
+<section id="pos" class="two" hidden>
+  <div class="col"><p id="poT" class="slab" aria-live="polite"></p><div class="frame"><div class="board" id="poB"></div></div></div>
+  <div class="col">
+    <div id="poP" role="radiogroup" aria-label="Peça para colocar"></div>
+    <p class="dim">Escolha uma peça e toque na casa. Sem peça escolhida, toque em uma peça do tabuleiro e depois na casa nova.</p>
+    <div class="opt"><span>De quem é a vez</span><div class="seg" role="radiogroup" aria-label="De quem é a vez"><label><input type="radio" name="pot" value="w" checked><span>Brancas</span></label><label><input type="radio" name="pot" value="b"><span>Pretas</span></label></div></div>
+    <div class="row"><button id="poR" class="grow">Ler de novo</button><button id="poC" class="grow">Limpar</button><button id="poX" class="grow">Trocar o lado das brancas</button></div>
+    <button id="poA">Ver o melhor lance</button>
+    <button id="poG" class="go">Jogar daqui</button>
+  </div>
+</section>
+
+<section id="play" class="two" hidden>
+  <div class="col">
+    <div id="ask" class="note slab" hidden></div>
+    <div class="mat" id="lm1"></div>
+    <div class="bw"><div class="ev" id="lev"><i></i></div><div class="frame"><div class="board" id="lb"></div></div></div>
+    <div class="mat" id="lm0"></div>
+  </div>
+  <div class="col">
+    <div id="coach" class="slab" hidden><i id="coPic" class="drg" aria-hidden="true"></i><div class="cot" aria-live="polite"><p id="coFb"></p><p id="coTip"></p></div>
+      <p id="coHow" class="dim">Para tentar outro lance, volte a peça no tabuleiro. Eu percebo sozinho.</p>
+      <div class="row"><button id="coHint" class="grow">Me dê uma dica</button><button id="coBack" class="go grow" hidden>Voltar o lance</button><button id="coGo" class="grow" hidden>Seguir assim</button></div></div>
+    <div id="now" aria-live="polite"></div>
+    <p id="lcom"></p>
+    <p id="stat" class="dim"></p>
+    <div class="row"><button id="undo">Desfazer</button><button id="pause">Pausar leitura</button><button id="fix">Achar o tabuleiro de novo</button><button id="flipL">Virar</button></div>
+    <div class="mvs" id="lm"></div>
+    <div class="row"><select id="res" aria-label="Resultado"><option value="*">Resultado: em aberto</option><option value="1-0">Brancas venceram</option><option value="0-1">Pretas venceram</option><option value="1/2-1/2">Empate</option></select><button id="end" class="go grow">Encerrar e revisar</button></div>
+  </div>
+</section>
+
+<section id="review" class="two" hidden>
+  <div class="col">
+    <div><h2 id="rt"></h2><p class="dim" id="ro"></p></div>
+    <div class="mat" id="rm1"></div>
+    <div class="bw"><div class="ev" id="rev"><i></i></div><div class="frame"><div class="board" id="rb"></div></div></div>
+    <div class="mat" id="rm0"></div>
+    <div class="row nav"><button id="r0" aria-label="Início"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6l-6 6 6 6M8 6v12"/></svg></button><button id="r1" aria-label="Lance anterior"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><button id="r2" aria-label="Próximo lance"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><button id="r3" aria-label="Fim"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l6 6-6 6M16 6v12"/></svg></button></div>
+    <div class="row"><button id="key" class="go grow">Próximo lance decisivo</button><button id="flipR">Virar</button></div>
+    <button id="film" hidden>Ver ou salvar o vídeo da partida</button>
+    <div id="rcom" class="slab" aria-live="polite"></div>
+  </div>
+  <div class="col">
+    <div class="row"><p id="prog" class="dim grow"></p><select id="lvl" aria-label="Profundidade da revisão"><option value="800">Revisão rápida</option><option value="2000" selected>Revisão precisa</option><option value="6000">Revisão máxima</option></select></div>
+    <div id="bar"><i></i></div>
+    <svg id="graph" role="img" aria-label="Gráfico da chance de vitória das brancas"></svg>
+    <div id="resm" class="slab col" hidden></div>
+    <div class="slab"><div class="sc" id="score"></div><div class="sc" id="fas"></div><p id="nivT" class="dim" hidden></p></div>
+    <div id="momB" class="col" hidden><h3>Momentos decisivos</h3><div id="mom" class="rows"></div></div>
+    <div class="slab"><h3>Notas dos lances</h3><p class="dim">Toque em um número para ver os lances.</p><div class="sc" id="notas"></div></div>
+    <div class="mvs" id="rm"></div>
+    <div class="row"><button id="copy">Copiar PGN</button><button id="save" hidden>Baixar PGN</button><button id="phX" hidden>Apagar esta partida</button></div>
+    <p class="dim">A precisão mede quanta chance de vitória cada lance custou. Lance forçado não conta, e lance de partida já decidida conta pela metade. Ajustei a conta com partidas reais do Chess.com. Ela costuma ficar perto da nota de lá, mas não é a mesma fórmula. Análise: Stockfish 19 (GPLv3), leve no celular e completo com o notebook conectado. Bot: Maia-3, do CSSLab da Universidade de Toronto (AGPLv3). Fontes: Grenze e Grenze Gotisch (OFL).</p>
+  </div>
+</section>
+<dialog id="cfg" aria-labelledby="cfgT">
+  <div class="hd"><h2 id="cfgT">Ajustes</h2><button id="cfgX" class="go">Pronto</button></div>
+  <div class="col">
+    <fieldset><legend>Partida</legend><div><label class="sw"><input id="sMute" type="checkbox">Silenciar voz, bipe e vibração</label><label class="sw"><input id="sNotes" type="checkbox">Mostrar as notas durante a partida</label><label class="sw"><input id="sFair" type="checkbox">Avisar quando o lance for inválido</label><p class="dim">O aviso diz por que o lance não vale, por exemplo quando o rei ficou em xeque. Desligado, o app anota o lance como fora da regra e segue a partida.</p></div></fieldset>
+    <fieldset id="gvBox"><legend>Vídeo das partidas</legend>
+      <label class="sw"><input id="sRec" type="checkbox">Gravar a câmera durante a partida</label>
+      <p class="dim">A gravação fica só neste celular, sem som, e o app guarda as três últimas. Para ver ou salvar, encerre a partida e abra o vídeo na revisão.</p>
+      <div id="gvL" class="col" hidden><p id="gvT" class="dim"></p><button id="gvD">Apagar as gravações</button></div>
+    </fieldset>
+    <fieldset><legend>Seu progresso</legend>
+      <p class="dim">O app salva sozinho neste celular, sem conta e sem internet. Se for trocar de aparelho ou desinstalar, guarde uma cópia.</p>
+      <div class="row"><button id="bkS" class="grow">Salvar uma cópia</button><button id="bkL" class="grow">Restaurar uma cópia</button><input id="bkF" type="file" accept="application/json,.json" hidden></div>
+      <p id="bkM" class="dim" aria-live="polite" hidden></p>
+    </fieldset>
+    <fieldset id="elo" data-cel hidden><legend>Notebook</legend>
+      <label class="sw"><input id="eOn" type="checkbox">Conectar com o notebook</label>
+      <p class="dim" id="eOff">Com os dois no mesmo Wi-Fi, você usa o app inteiro pelo notebook. Nada passa pela internet.</p>
+      <div id="eBox" class="col" hidden><p id="eN" aria-live="polite"></p>
+        <div id="eHave" class="col"><div class="ecod"><span class="dim">Código para digitar no notebook</span><b id="eCode"></b></div>
+          <p class="dim">Abra o Chesslizer no notebook e escolha este celular. Se ele não aparecer na lista, digite o endereço <b id="eIp"></b>.</p>
+          <p class="dim">Sem o aplicativo instalado, dá para abrir <b id="eWeb"></b> no navegador do notebook.</p></div>
+        <p id="eNo">Este celular está sem Wi-Fi. Ligue o Wi-Fi ou o roteador do celular e conecte o notebook nele.</p>
+        <button id="eF">Esquecer os notebooks conectados</button></div>
+      <p id="eMsg" class="note bad" hidden></p>
+    </fieldset>
+    <fieldset><legend>Narrador</legend>
+      <div class="opt"><label for="sVoice">Voz</label><select id="sVoice"></select></div>
+      <p class="dim" id="sVoiceMsg" hidden></p>
+      <div class="opt"><span>Jeito de falar</span><div class="seg" role="radiogroup" aria-label="Jeito de falar"><label><input type="radio" name="sty" value="normal"><span>Clássico</span></label><label><input type="radio" name="sty" value="fantasia"><span>Fantasia</span></label></div></div>
+      <div class="sl"><label for="sRate">Velocidade</label><output id="oRate"></output><input id="sRate" type="range" min="0.6" max="1.8" step="0.1"></div>
+      <div class="sl"><label for="sPitch">Tom da voz</label><output id="oPitch"></output><input id="sPitch" type="range" min="0.5" max="1.6" step="0.1"></div>
+      <div class="row"><button id="sTry" class="grow">Ouvir o narrador</button><button id="sMore" class="grow" data-cel hidden>Mais vozes no Android</button></div>
+    </fieldset>
+    <fieldset><legend>Bipe e vibração</legend>
+      <div class="opt"><label for="sTone">Som do bipe</label><select id="sTone"></select></div>
+      <div class="sl"><label for="sVol">Volume do bipe</label><output id="oVol"></output><input id="sVol" type="range" min="10" max="100" step="10"></div>
+      <div class="opt"><span>Duração da vibração</span><div class="seg" role="radiogroup" aria-label="Duração da vibração"><label><input type="radio" name="bz" value="0.5"><span>Curta</span></label><label><input type="radio" name="bz" value="1"><span>Normal</span></label><label><input type="radio" name="bz" value="1.8"><span>Longa</span></label></div></div>
+      <p class="dim">No tripé, a vibração treme a imagem por um instante.</p>
+    </fieldset>
+    <fieldset><legend>Quando avisar, e como</legend>
+      <div class="row"><button data-all="v">Só voz</button><button data-all="b">Só bipe</button><button data-all="x">Só vibração</button><button data-all="0">Voltar ao padrão</button></div>
+      <div id="evs"></div>
+    </fieldset>
+  </div>
+</dialog>
+<dialog id="filme" aria-labelledby="fmT"><div class="hd"><h2 id="fmT">Vídeo da partida</h2><button id="fmX" class="go">Pronto</button></div><div id="fmP" class="fm"></div></dialog>
+<dialog id="apa" class="sure" aria-labelledby="apT"><h2 id="apT">Apagar esta partida?</h2><p>Os lances e a gravação da câmera, se houver, saem do celular. Não dá para desfazer.</p><div class="row"><button id="apN" class="grow">Não apagar</button><button id="apY" class="go grow">Apagar</button></div></dialog>
+<dialog id="sure" class="sure" aria-labelledby="suT"><h2 id="suT">Sair da partida?</h2><p>Ela fica guardada. Para voltar, toque em Continuar a última partida.</p><div class="row"><button id="suN" class="grow">Ficar</button><button id="suY" class="go grow">Sair</button></div></dialog>
+</main>
+<script src="save.js"></script>
+<script src="chess.js"></script>
+<script src="data.js"></script>
+<script src="vision.js"></script><script src="segue.js"></script><script src="eye.js"></script><script src="malha.js"></script>
+<script src="review.js"></script><script src="resumo.js"></script><script src="partidas.js"></script><script src="historico.js"></script>
+<script src="filme.js"></script>
+<script src="engine.js"></script>
+<script src="sound.js"></script>
+<script src="clock.js"></script>
+<script src="maia.js"></script>
+<script src="bot.js"></script>
+<script src="lessons.js"></script>
+<script src="forge.js"></script>
+<script src="puz.js"></script>
+<script src="puzzle.js"></script>
+<script src="elo.js"></script><script src="learn.js"></script><script src="pos.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

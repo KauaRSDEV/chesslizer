@@ -1,0 +1,24 @@
+{
+  "name": "chesslizer",
+  "version": "5.5.0",
+  "description": "Lê um tabuleiro de xadrez de verdade pela câmera do celular",
+  "scripts": {
+    "prepara": "bash prepara.sh",
+    "site": "node page.js && node pcapp/monta.js",
+    "apk": "bash apk/build.sh",
+    "deb": "bash pcapp/deb.sh",
+    "test": "node olho/segue_u.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "GPL-3.0-or-later",
+  "dependencies": {
+    "@fontsource/grenze": "^5.3.1",
+    "@fontsource/grenze-gotisch": "^5.3.1",
+    "chess.js": "^1.4.0",
+    "onnxruntime-web": "^1.31.1",
+    "stockfish": "^19.0.2",
+    "three": "^0.170.0"
+  },
+  "private": true
+}

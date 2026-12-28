@@ -1,0 +1,8 @@
+{"f":"rnb1k2r/pp2ppbp/2q2np1/2p5/Q2P4/4PN2/PP1B1PPP/RN2KB1R w KQkq - 2 8","s":"f1b5 e8g8 b5c6","t":["cravada","silencioso"],"san":["Bb5","O-O","Bxc6"],"p":"d5c6"}
+{"f":"k1b2r2/1pp2P2/p5Q1/q3b2B/1PR5/P1N5/6K1/8 b - - 0 38","s":"a5a3","t":[],"san":["Qxa3"],"p":"b2b4"}
+{"f":"4b1k1/6p1/p3p3/1p2r2n/5rPQ/P1qBB2P/2P2P2/1R2R1K1 b - - 0 34","s":"g7g5 h4h5 e8h5","t":["silencioso"],"san":["g5","Qxh5","Bxh5"],"p":"g2g4"}
+{"f":"5rk1/1p4pp/4bq2/p2nN3/P1BrpP1P/8/1P4P1/1R2QRK1 b - - 2 22","s":"d4c4 e5c4 f6d4 g1h1 d4c4","t":["sacrificio","garfo"],"san":["Rxc4","Nxc4","Qd4+","Kh1","Qxc4"],"p":"c1e1"}
+{"f":"3r1Q2/k3p1P1/2q5/p1p5/2N5/8/5PP1/7K b - - 2 40","s":"c6h6 h1g1 d8d1","t":["mate2","final"],"san":["Qh6+","Kg1","Rd1#"],"p":"f4f8"}
+{"f":"6kr/pp4p1/4Nn1p/5bp1/2p5/5K2/PP3PPP/2BR4 w - - 0 28","s":"d1d8 g8h7 e6f8 h8f8 d8f8","t":["sacrificio"],"san":["Rd8+","Kh7","Nf8+","Rxf8","Rxf8"],"p":"d3f5"}
+{"f":"r1b1k1nr/p1pp1pQp/1pn5/8/3bq3/2N5/PPPBNPPP/R3KB1R b KQkq - 3 9","s":"e4e2 f1e2 d4g7","t":["sacrificio"],"san":["Qxe2+","Bxe2","Bxg7"],"p":"b1c3"}
+{"f":"r6k/ppp4p/5p1p/4rQ1b/3B4/1BP2P2/P1P1K3/3R3q w - - 0 27","s":"d4e5 h1f3 f5f3","t":[],"san":["Bxe5","Qxf3+","Qxf3"],"p":"e8e5"}

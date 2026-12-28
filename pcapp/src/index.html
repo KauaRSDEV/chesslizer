@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data: blob: 'self'; font-src data:; connect-src ws:; media-src blob:">
+<title>Chesslizer</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <h1><button id="logo" title="Voltar ao início">@MARK@<span>Chesslizer</span></button></h1>
+  <nav id="abas" aria-label="Áreas"><button data-v="partida">Jogar</button><button data-v="aprender">Aprender</button><button data-v="puzzles">Puzzles</button><button data-v="historico">Partidas</button><button data-v="revisao">Revisão</button><button data-v="progresso">Progresso</button><button data-v="celular">Ajustes</button></nav>
+  <button id="lig" class="lig"><i></i><span></span></button>
+</header>
+
+<main id="ligar" class="lista" hidden>
+  <section class="cartao">
+    <h2>Conectar ao celular</h2>
+    <ol><li>Deixe o celular e o notebook no mesmo Wi-Fi.</li><li>No celular, abra o Chesslizer, toque em Ajustes e ligue "Conectar com o notebook".</li><li>Escolha o celular aqui e digite o código que aparece nele.</li></ol>
+    <div id="achados" class="linhas" aria-live="polite"></div>
+    <form id="fIp" class="linha"><label class="campo cresce"><span>Endereço do celular, se ele não aparecer acima</span><input id="ip" inputmode="decimal" placeholder="192.168.0.12" autocomplete="off"></label><button>Conectar</button></form>
+    <form id="fCod" hidden><label class="campo"><span id="codT"></span><input id="cod" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="000 000"></label><div class="linha"><button class="ouro">Entrar</button><button type="button" id="codX">Voltar</button></div></form>
+    <p id="ligM" class="aviso" hidden aria-live="polite"></p>
+  </section>
+</main>
+
+<main id="partida" hidden>
+  <div id="barra" class="linha">
+    <div class="chaves" role="group" aria-label="O que mostrar"><button data-m="lances">Lances</button><button data-m="notas">Avaliação</button><button data-m="dicas">Dicas</button></div>
+    <button id="soTab">Só câmera e tabuleiro</button><button id="vira">Virar o tabuleiro</button><button data-anota title="Marque casas e trace setas com o botão esquerdo. O botão direito faz isso sempre.">Anotar</button>
+    <p id="spoiler" class="fraco" hidden>O celular ainda mostra e fala as notas. <button id="spoilerX" class="link">Desligar lá também</button></p>
+  </div>
+  <div class="mesa">
+    <div class="esq" id="vaga">
+      <div id="vista" class="esq"><figure id="cam"><canvas id="img" width="16" height="9" role="img" aria-label="Imagem da câmera do celular"></canvas><svg id="grade" aria-hidden="true"></svg><div id="semCam"><p></p><button id="abreCam">Abrir a câmera do celular</button></div></figure>
+      <p id="msg" class="aviso" hidden aria-live="polite"></p>
+      <div id="camBt" class="linha"><button data-id="find">Achar o tabuleiro de novo</button><span id="camMais" class="linha"></span><button id="fechaCam">Fechar a câmera</button></div></div>
+      <div id="jogo">
+        <div id="ask" class="cartao" hidden></div>
+        <div id="agora" aria-live="polite"></div><p id="nota"></p><p id="preT" class="linha" hidden><span id="preX"></span><button id="preC">Cancelar</button></p>
+        <div id="mentor" class="cartao" hidden></div>
+        <p id="stat" class="fraco"></p>
+        <div id="lm" class="lances"></div>
+        <div class="linha"><button data-id="undo">Desfazer</button><button id="pausa" data-id="pause">Pausar leitura</button><button id="relP" data-id="ckp">Pausar o relógio</button><button id="rep" data-id="again">Ouvir o lance do bot</button><button data-id="fix">Achar o tabuleiro de novo</button></div>
+        <div class="linha"><select id="res" aria-label="Resultado"><option value="*">Resultado: em aberto</option><option value="1-0">Brancas venceram</option><option value="0-1">Pretas venceram</option><option value="1/2-1/2">Empate</option></select><button id="fim" class="ouro">Encerrar e revisar</button></div>
+      </div>
+    </div>
+    <div class="dir">
+      <div id="tab">
+        <div class="lado" id="l1"></div>
+        <div class="tb"><div class="ev" id="ev"><i></i></div><div class="moldura"><div class="board" id="lb"></div></div></div>
+        <div class="lado" id="l0"></div>
+      </div>
+      <form id="novo" class="cartao">
+        <h2>Nova partida</h2>
+        <div class="seg" id="nModo"><label><input type="radio" name="modo" value="two" checked><span>Dois jogadores</span></label><label><input type="radio" name="modo" value="bot"><span>Contra o bot</span></label></div>
+        <div id="nDois" class="linha"><label class="campo cresce"><span>Quem joga de brancas</span><input id="nw" maxlength="24"></label><label class="campo cresce"><span>Quem joga de pretas</span><input id="nb" maxlength="24"></label></div>
+        <div id="nBot" hidden>
+          <label class="campo"><span>Rating do bot: <b id="ratN"></b></span><input id="rat" type="range" min="250" max="3200" step="50"></label>
+          <label class="campo"><span>Personalidade</span><select id="est"></select></label><p id="estD" class="fraco"></p>
+          <div class="campo"><span>Você joga de</span><div class="seg"><label><input type="radio" name="cor" value="w" checked><span>Brancas</span></label><label><input type="radio" name="cor" value="b"><span>Pretas</span></label><label><input type="radio" name="cor" value="r"><span>Sorteio</span></label></div></div>
+        </div>
+        <div class="campo"><span>Posição de partida</span><div class="seg"><label><input type="radio" name="pos" value="i" checked><span>Inicial</span></label><label><input type="radio" name="pos" value="m"><span>Como está na mesa</span></label></div></div>
+        <label class="campo"><span>Cronômetro</span><select id="tc"></select></label>
+        <div id="tcP" class="linha" hidden><label class="campo cresce"><span>Minutos para cada um</span><input id="tcM" type="number" min="1" max="180"></label><label class="campo cresce"><span>Segundos por lance</span><input id="tcI" type="number" min="0" max="60"></label></div>
+        <div class="linha"><button class="ouro cresce" id="comeca">Começar partida</button><button type="button" id="semC">Jogar só na tela</button></div>
+        <button type="button" id="volta" hidden>Continuar a última partida</button>
+      </form>
+      <section id="ph" class="cartao" hidden><h2>Últimas partidas</h2><div id="phL"></div><button type="button" id="phM">Ver o histórico</button></section>
+      <details id="pgnBox" class="cartao"><summary>Rever uma partida pelo PGN</summary><form id="fPgn"><textarea id="pgnT" rows="5" aria-label="PGN" placeholder="1. e4 e5 2. Nf3 …" spellcheck="false"></textarea><div class="linha"><button class="cresce">Revisar este PGN</button><button type="button" id="pgnE">Ver um exemplo</button></div></form></details>
+      <div id="monta" class="cartao" hidden>
+        <h2>Posição na mesa</h2><p id="moT"></p>
+        <div class="moldura"><div class="board" id="mb"></div></div>
+        <div id="moP" role="radiogroup" aria-label="Peça para colocar"></div>
+        <p class="fraco">Se alguma peça veio errada, escolha a certa e clique na casa.</p>
+        <div class="campo"><span>De quem é a vez</span><div class="seg"><label><input type="radio" name="mvez" value="w"><span>Brancas</span></label><label><input type="radio" name="mvez" value="b"><span>Pretas</span></label></div></div>
+        <div class="linha"><button data-id="poR" id="moR">Ler de novo</button><button data-id="poC">Limpar</button><button data-id="poX">Trocar o lado das brancas</button></div>
+        <div class="linha"><button data-id="home">Voltar</button><button data-id="poA" id="moA">Ver o melhor lance</button><button data-id="poG" id="moG" class="ouro cresce">Jogar daqui</button></div>
+      </div>
+      <div id="outra" class="cartao" hidden><h2 id="ouH"></h2><p id="ouT"></p><div class="linha"><button id="ouR" class="ouro">Ver a revisão</button><button id="ouN">Nova partida</button></div></div>
+    </div>
+  </div>
+  <button id="saiLimpo" hidden>Mostrar tudo (Esc)</button>
+</main>
+
+<main id="area" hidden>
+  <p id="arVazio" class="vazio" hidden></p>
+  <div id="arCorpo"><div id="tela"></div><div id="arCam" class="esq"></div></div>
+</main>
+
+<main id="revisao" hidden>
+  <p id="rVazio" class="vazio" hidden>Nenhuma partida ainda. Quando você encerrar uma, a revisão aparece aqui.</p>
+  <div class="mesa" id="rCorpo">
+    <div class="dir"><div class="lado" id="r1"></div><div class="tb"><div class="ev" id="rev"><i></i></div><div class="moldura"><div class="board" id="rb"></div></div></div><div class="lado" id="r0"></div></div>
+    <div class="esq">
+      <div><h2 id="rt"></h2><p id="ro" class="fraco"></p></div>
+      <div class="linha nav"><button data-g="0" aria-label="Início"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6l-6 6 6 6M8 6v12"/></svg></button><button data-g="-" aria-label="Lance anterior"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><button data-g="+" aria-label="Próximo lance"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><button data-g="9" aria-label="Fim"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l6 6-6 6M16 6v12"/></svg></button><button id="rk" class="ouro cresce">Próximo lance decisivo</button><button id="rv">Virar</button><button data-anota title="Marque casas e trace setas com o botão esquerdo. O botão direito faz isso sempre.">Anotar</button></div>
+      <div id="rc" class="cartao" aria-live="polite"></div>
+      <div id="rz" class="cartao" hidden></div>
+      <svg id="rg" role="img" aria-label="Chance de vitória das brancas ao longo da partida"></svg>
+      <div class="duas"><div class="esq"><div id="rm" class="lances"></div><div id="rMo" class="cartao" hidden></div></div><div id="rs" class="placar"></div></div>
+      <div class="linha"><select id="prof" aria-label="Profundidade da revisão"><option value="800">Revisão rápida</option><option value="2000">Revisão precisa</option><option value="6000">Revisão máxima</option></select><button id="pgnC">Copiar PGN</button><button id="pgnS">Salvar PGN</button><button id="film">Vídeo da partida</button><span id="rq" class="fraco"></span></div>
+    </div>
+  </div>
+</main>
+
+<main id="progresso" hidden>
+  <p id="pVazio" class="vazio" hidden>Conecte o celular uma vez para trazer os pontos, as lições e os puzzles.</p>
+  <div id="pCorpo">
+    <div class="numeros" id="pN"></div>
+    <div class="grade2">
+      <div class="esq"><section class="cartao"><h2>Puzzles</h2><div id="pz"></div></section>
+        <section class="cartao"><h2>Acertos por tema</h2><div id="pt" class="tabela"></div></section></div>
+      <div class="esq"><section class="cartao"><h2>Trilha de lições</h2><div id="pu" class="tabela"></div></section>
+        <section class="cartao"><h2>Dias com treino</h2><div id="pd"></div></section></div>
+    </div>
+    <p id="pq" class="fraco"></p>
+  </div>
+</main>
+
+<main id="celular" hidden>
+  <div class="grade2"><div class="pilha">
+    <section class="cartao"><h2 id="cN"></h2><p id="cE" class="fraco"></p><div class="linha"><button id="cD">Desconectar</button><button id="cF">Esquecer este celular</button></div></section>
+    <section id="motCard" class="cartao" hidden><h2 id="motN">Stockfish completo</h2><label class="liga"><input type="checkbox" id="motU"><span>Analisar as partidas neste notebook</span></label><p id="motF" class="fraco"></p></section></div>
+    <section class="cartao"><h2>Imagem da câmera</h2><div class="seg"><label><input type="radio" name="q" value="leve"><span>Leve</span></label><label><input type="radio" name="q" value="normal" checked><span>Normal</span></label><label><input type="radio" name="q" value="alta"><span>Nítida</span></label></div><p class="fraco">Se a imagem travar, use a leve. A leitura dos lances é feita no celular e não muda com esta escolha.</p><label class="liga"><input type="checkbox" id="cG"><span>Desenhar a grade do tabuleiro sobre a imagem</span></label></section>
+  </div>
+  <section class="cartao ajuda"><h2>Setas, marcações e pré-jogadas</h2><dl>
+    <dt>Marcar uma casa</dt><dd>Clique nela com o botão direito.</dd>
+    <dt>Traçar uma seta</dt><dd>Arraste com o botão direito, de uma casa até a outra.</dd>
+    <dt>Mudar a cor</dt><dd>Segure Shift para verde, Alt para azul ou Ctrl para trocar o vermelho pelo laranja.</dd>
+    <dt>Apagar</dt><dd>Repita o traço para apagar só ele. Um clique normal no tabuleiro apaga tudo naquela posição.</dd>
+    <dt>Sem botão direito</dt><dd>Ligue o botão Anotar e use o esquerdo.</dd>
+    <dt>Deixar uma jogada pronta</dt><dd>Contra o bot, só na tela, mova sua peça enquanto ele pensa. Dá para enfileirar até 12. O botão direito ou Esc cancela.</dd>
+  </dl></section>
+  <div id="telaCfg"></div>
+  <input id="copia" type="file" accept="application/json,.json" hidden>
+</main>
+<dialog id="filme" aria-labelledby="fmT"><div class="fmH"><h2 id="fmT">Vídeo da partida</h2><button id="fmX">Fechar</button></div><div id="fmP" class="fm"></div></dialog>
+<dialog id="certeza" aria-labelledby="ceT"><h2 id="ceT"></h2><p id="ceX"></p><div class="linha"><button id="ceN" class="cresce">Ficar</button><button id="ceS" class="ouro cresce">Sair</button></div></dialog>
+<div id="toque" role="status" hidden></div>
+<script src="chess.js"></script><script src="pecas.js"></script><script src="review.js"></script><script src="filme.js"></script><script src="espelho.js"></script><script src="anota.js"></script><script src="notebook.js"></script>
+</body>
+</html>
