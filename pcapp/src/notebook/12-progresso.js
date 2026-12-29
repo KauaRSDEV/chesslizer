@@ -68,7 +68,7 @@ function pProgresso() {
     t += `<i class="${f ? 'sim' : ''}" title="${x.toLocaleDateString('pt-BR')}${f ? ', treinou' : ''}"></i>`;
   }
   $('pd').innerHTML = `<div class="dias">${t}</div><p class="fraco">${c === 0 ? 'Nenhum treino' : c === 1 ? '1 dia com treino' : c + ' dias com treino'} nas últimas doze semanas.</p>`;
-  $('pq').textContent = s.em
+  $('pq').textContent = s.em && !temNuc
     ? 'Última atualização: ' + quando(s.em) + '. Conecte o celular para trazer o que mudou.'
     : '';
 }

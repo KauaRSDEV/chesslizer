@@ -40,11 +40,16 @@ function pinta() {
   }
   $('onde').hidden = !temNuc || !celOn;
   for (const b of $('onde').children) b.setAttribute('aria-pressed', b.dataset.o === fonte);
-  $('lig').classList.toggle('sim', celOn);
-  $('lig').title = TROCA.em ? 'Progresso trocado em ' + quando(TROCA.em) : '';
+  const nv = nuvem();
+  $('lig').classList.toggle('sim', celOn || (nv.on && (nv.est === 'ok' || nv.est === 'indo')));
+  $('lig').title = nv.em ? 'Última troca com a nuvem em ' + quando(nv.em)
+    : TROCA.em ? 'Progresso trocado em ' + quando(TROCA.em)
+    : '';
   $('lig').lastElementChild.textContent = celOn ? NET.cel.nome || 'Conectado'
+    : nv.on
+      ? (nv.est === 'erro' ? 'Nuvem com problema' : nv.est === 'rede' ? 'Nuvem sem conexão' : 'Nuvem ligada')
+    : temNuc ? (NET.cel ? 'Só neste computador' : 'Conectar o celular')
     : NET.cel && NET.quer ? 'Procurando ' + (NET.cel.nome || 'o celular') + '…'
-    : temNuc ? 'Conectar o celular'
     : 'Sem celular';
   if (v !== 'partida') document.body.classList.remove('limpo');
   try {

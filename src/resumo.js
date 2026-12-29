@@ -50,6 +50,14 @@
       l: 'taticas-semdefesa'
     },
     garfo: { k: ['garfo', 'garfop'], n: 'Garfo', x: 'havia um garfo', l: 'taticas-garfo' },
+    cravada: { k: ['cravada'], n: 'Cravada', x: 'havia uma cravada', l: 'taticas-cravada' },
+    espeto: { k: ['espeto'], n: 'Espeto', x: 'havia um espeto', l: 'taticas-espeto' },
+    descoberto: {
+      k: ['descoberto'],
+      n: 'Ataque descoberto',
+      x: 'havia um ataque descoberto',
+      l: 'taticas-descoberto'
+    },
     corredor: {
       k: ['corredor'],
       n: 'Última fileira',

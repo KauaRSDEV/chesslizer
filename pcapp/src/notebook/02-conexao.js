@@ -1,5 +1,5 @@
 /* ---------- conexão ---------- */
-const NET = { ws: null, cel: mem.get('cel', null), vez: 0, ouvi: 0, quer: true };
+const NET = { ws: null, cel: mem.get('cel', null), vez: 0, ouvi: 0, quer: true, foi: 0 };
 
 function liga(ip, porta = 47800, nome) {
   NET.quer = true;
@@ -64,7 +64,9 @@ function liga(ip, porta = 47800, nome) {
     }
     pinta();
     if (NET.quer && NET.cel && NET.cel.token) {
-      NET.t = setTimeout(() => liga(NET.cel.ip, NET.cel.porta, NET.cel.nome), 2500);
+      // o celular pode passar o dia fora: depois das primeiras tentativas, espero mais; se ele se anunciar, ligo na
+      // hora
+      NET.t = setTimeout(() => liga(NET.cel.ip, NET.cel.porta, NET.cel.nome), ++NET.foi > 5 ? 20000 : 2500);
     }
   };
 }
@@ -98,9 +100,20 @@ function chega(m, de) {
   if (m.t === 'mudou') return sincroniza();
   if (m.t === 'sinc') return chegouDado(de, m.x);
   if (m.t === 'junto') return juntou(de);
+  if (de === 'aqui' && m.t === 'link') {
+    return void (/^https:\/\/github\.com\//.test(m.x) && window.open(m.x));
+  }
+  if (de === 'aqui' && m.t === 'chave') {
+    if (m.x && celOn) {
+      aoCel({ t: 'faz', c: 'nuvem', x: m.x });
+      toque('Chave enviada. O celular está ligando a nuvem.');
+    }
+    return;
+  }
   if (de !== fonte && m.t === 'estado') {
     lados[de][m.q] = m.d;
     if (de === 'cel' && m.q === 'tela') segueCel();
+    if (m.q === 'nuvem') pinta();
     return;
   }
   if (de !== fonte && !['oi', 'codigo', 'ok', 'copia'].includes(m.t)) return;
@@ -129,6 +142,7 @@ function chega(m, de) {
   }
   if (m.t === 'ok') {
     celOn = true;
+    NET.foi = 0;
     clearTimeout(NET.larga);
     if (fonte === 'cel') on = true;
     NET.cel = { ...NET.alvo, token: m.token };

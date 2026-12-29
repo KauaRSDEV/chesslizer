@@ -1,5 +1,5 @@
 // confere as explicações dos erros em partidas reais: cada frase tem de bater com o tabuleiro. uso:
-// porques.js <analises.jsonl> [quantos exemplos]
+// porques.js <analises.jsonl> [quantos exemplos] [parte/partes]
 const { le } = require('./base.js');
 const R = require('../src/review.js');
 const { Chess } = require('../node_modules/chess.js');
@@ -7,7 +7,9 @@ const N = {};
 const ex = {};
 let ruins = 0, erro = 0, m = 0;
 const RUIM = ['inaccuracy', 'mistake', 'miss', 'blunder'];
-for (const g of le(process.argv[2])) {
+let com = 0;
+const parte = (process.argv[4] || '0/1').split('/').map(Number);
+for (const g of le(process.argv[2]).filter((_, i) => i % parte[1] === parte[0])) {
   const gr = [];
   g.mv.forEach((x, i) => {
     const r = R.classify(Chess, g.mv, g.ev, i, i < 4, gr[i - 1]);
@@ -15,6 +17,7 @@ for (const g of le(process.argv[2])) {
     if (!r || !RUIM.includes(r.k)) return;
     const t = R.comment(Chess, g.mv, g.ev, i, r);
     m++;
+    com += !!r.tema || /, (que|garfo) |rocar|par de bispos|próprio rei/.test(t);
     const k = (r.tema || 'sem motivo');
     N[k] = (N[k] || 0) + 1;
     (ex[k] = ex[k] || []).push(R.pt(x.san) + ' | ' + t + ' | ' + x.before);
@@ -46,7 +49,7 @@ for (const g of le(process.argv[2])) {
     }
   });
 }
-console.log(m, 'erros;', N, '; com problema:', erro);
+console.log(m, 'erros,', com, 'com explicação;', N, '; com problema:', erro);
 const n = +process.argv[3] || 0;
 for (const k in ex) {
   for (let i = 0; i < Math.min(n, ex[k].length); i++) {

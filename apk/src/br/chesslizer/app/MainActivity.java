@@ -28,7 +28,7 @@ import org.json.JSONObject;
 /** Janela do Chesslizer: mostra as telas embutidas no app e libera câmera, voz e arquivos. */
 public class MainActivity extends Activity {
     // endereço fictício, atendido só de dentro do app: a câmera exige uma origem https
-    static final String HOST = "appassets.androidplatform.net", HOME = "https://" + HOST + "/index.html";
+    static final String HOST = "appassets.androidplatform.net", NUVEM = "api.github.com", HOME = "https://" + HOST + "/index.html";
     static final int CAM = 1, FILE = 2, SAVE = 3, DISK = 4;
     String saving;
     Uri vUri;
@@ -59,6 +59,7 @@ public class MainActivity extends Activity {
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
                 Uri u = r.getUrl();
                 if (!"https".equals(u.getScheme()) && !"http".equals(u.getScheme())) return null;
+                if (NUVEM.equals(u.getHost()) && "https".equals(u.getScheme())) return null; // o progresso na nuvem (nuvem.js)
                 String p = u.getPath() == null ? "" : u.getPath().replaceFirst("^/", "");
                 if (HOST.equals(u.getHost()) && p.matches("[a-z]+\\.(html|js|wasm|onnx)")) {
                     try {
@@ -206,6 +207,17 @@ public class MainActivity extends Activity {
 
     /** O que as telas podem pedir ao aparelho. */
     class Bridge {
+        /** As páginas do GitHub em que se cria o repositório e a chave. */
+        @JavascriptInterface public void open(String u) {
+            final Uri a = Uri.parse(u == null ? "" : u);
+            if (!"https".equals(a.getScheme()) || !"github.com".equals(a.getHost())) return;
+            runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    try { startActivity(new Intent(Intent.ACTION_VIEW, a)); } catch (Exception e) { /* sem navegador */
+                    }
+                }
+            });
+        }
         @JavascriptInterface public boolean speak(String t) {
             if (!ttsOk || tts == null) return false;
             tts.speak(t, TextToSpeech.QUEUE_ADD, null, "c" + System.nanoTime());

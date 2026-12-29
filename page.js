@@ -22,9 +22,9 @@ for (const [k, v] of Object.entries(map)) {
 fs.writeFileSync('site/index.html', h);
 fs.writeFileSync('site/versao.js', `window.VERSAO = ${JSON.stringify(versao.le(), null, 2)};\n`);
 for (const f of [
-  'junta.js', 'app.js', 'vision.js', 'segue.js', 'eye.js', 'malha.js', 'pos.js', 'review.js', 'resumo.js',
-  'partidas.js', 'historico.js', 'filme.js', 'sound.js', 'clock.js', 'bot.js', 'maia.js', 'lessons.js',
-  'learn.js', 'forge.js', 'puzzle.js', 'save.js', 'elo.js', 'arrasta.js'
+  'junta.js', 'nuvem.js', 'app.js', 'vision.js', 'segue.js', 'eye.js', 'malha.js', 'pos.js', 'review.js',
+  'resumo.js', 'partidas.js', 'historico.js', 'filme.js', 'sound.js', 'clock.js', 'bot.js', 'maia.js',
+  'lessons.js', 'learn.js', 'forge.js', 'puzzle.js', 'save.js', 'elo.js', 'arrasta.js'
 ]) {
   if (GRANDES[f]) {
     fs.writeFileSync('site/' + f, junta(f));

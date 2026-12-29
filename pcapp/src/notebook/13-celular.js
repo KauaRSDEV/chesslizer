@@ -1,4 +1,7 @@
 /* ---------- celular ---------- */
+// a nuvem deste computador, seja qual for o lado aberto na tela
+const nuvem = () => lados.aqui.nuvem || {};
+
 function pCelular() {
   const c = NET.cel;
   const aqui = fonte === 'aqui';
@@ -8,15 +11,17 @@ function pCelular() {
     : c
       ? (
         NET.quer
-          ? 'Sem conexão agora. Eu continuo tentando.'
+          ? 'Fora de alcance. O computador funciona sem ele e conecta sozinho quando os dois estiverem no mesmo Wi-Fi.'
           : 'Desconectado. As partidas e o progresso ficam neste computador até você conectar de novo.'
       )
+    : nuvem().on ? 'Nenhum celular conectado. As partidas e o progresso passam pela nuvem.'
     : 'Nenhum celular conectado. As partidas e o progresso ficam neste computador.';
   const dele = lados.cel.tela.versao;
   $('cV').hidden = !celOn || !dele || dele === VERSAO.n;
   $('cV').textContent = `O celular está na versão ${dele} e este computador na ${VERSAO.n}. Deixe os dois na mesma para tudo funcionar.`;
   $('cD').textContent = !c ? 'Conectar o celular' : celOn || NET.quer ? 'Desconectar' : 'Conectar';
   $('cF').hidden = !c;
+  $('cK').hidden = !(celOn && nuvem().on && lados.cel.nuvem && !lados.cel.nuvem.on);
   $('imgCard').hidden = aqui;
   $('cfgH').hidden = !on || !temNuc;
   $('cfgH').textContent = aqui ? 'Neste computador' : 'No celular';
@@ -52,6 +57,7 @@ $('cD').onclick = () => {
   }
   pinta();
 };
+$('cK').onclick = () => aoNuc({ t: 'faz', c: 'chave' });
 $('cF').onclick = () => {
   NET.quer = false;
   NET.vez++;

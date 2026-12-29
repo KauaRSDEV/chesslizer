@@ -80,7 +80,7 @@ with sync_playwright() as p:
     n.click('#abas [data-v=celular]')
     ok('ajustes', m.ate(lambda: J("!!__mesa.telaCfg.acha('#sMute')"), 6))
     A = J("__mesa.telaCfg.raiz.querySelector('.corpo').innerText")
-    ok('ajustes sem câmera, voz nem vibração', not any(x in A.lower() for x in ['narrador', 'vibra', 'câmera', 'celular']), A.replace('\n', ' | ')[:300])
+    ok('ajustes sem câmera, voz nem vibração', not any(x in A.lower().split('nuvem')[0] for x in ['narrador', 'vibra', 'câmera', 'celular']), A.replace('\n', ' | ')[:300])
     J("__mesa.telaCfg.acha('#vsB').click()")
     ok('o que mudou', m.ate(lambda: J("(__mesa.telaCfg.acha('#vsL') || {}).innerText || ''").count('celular') >= 1, 5), J("__mesa.telaCfg.acha('#vsN').innerText"))
     n.screenshot(path='pc_ajustes.png', full_page=True)

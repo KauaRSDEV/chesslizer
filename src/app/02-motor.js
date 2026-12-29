@@ -31,9 +31,26 @@ const eng = {
     return !this.full && view === 'review' ? Math.max(deepMs, LIVE_MS) : this.curto;
   },
   get fundo() { return this.full ? deepMs / 2 : deepMs; },
+  /* Onde a nota se decide: antes e depois de um lance que perdeu alguma coisa, e dos lances raros. Só o completo volta a essas posições, com o
+     dobro do tempo; medido em nota/duas.js. No motor leve o ganho não paga o gasto. */
+  decide(f) {
+    if (!this.full || view !== 'review') return false;
+    return fens.some(
+      (x, i) =>
+        x === f &&
+        [grades[i - 1], grades[i]].some(
+          g =>
+            g &&
+            g.k !== 'book' &&
+            g.k !== 'forced' &&
+            (g.loss > 0.015 || g.k === 'great' || g.k === 'brilliant')
+        )
+    );
+  },
   good(f) {
     const e = evals.get(f);
-    return !!e && e.ms * (e.sf ? 2 : 1) >= deepMs && (e.sf || !this.full);
+    if (!e || (this.full && !e.sf)) return false;
+    return e.ms >= (e.sf ? deepMs / 2 : deepMs) * (this.decide(f) ? 2 : 1);
   },
   swap() {
     this.w && this.w.terminate();
@@ -125,7 +142,7 @@ const eng = {
     }
     if (!fen && (this.full || view === 'review')) {
       fen = fens.find(f => evals.has(f) && !this.good(f));
-      ms = this.fundo;
+      ms = this.fundo * (fen && this.decide(fen) ? 2 : 1);
     }
     if (!fen) return;
     const c = new Chess(fen);

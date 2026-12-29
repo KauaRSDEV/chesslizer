@@ -6,6 +6,22 @@ Cada versão começa pelo que muda para quem usa. É essa lista que aparece em A
 
 Para lançar uma versão: `npm run versao 6.1.0`, escrever a lista aqui e montar os instaladores. Sem a lista, a montagem para e avisa.
 
+## 6.2.0 (29/12/2026)
+
+- O progresso pode ficar na nuvem, num repositório privado da sua conta do GitHub. O celular e o computador leem e gravam no mesmo lugar, e um não precisa do outro ligado. Para ligar, abra Ajustes, Nuvem. Sem internet, o app funciona igual e envia depois.
+- O computador não mostra mais "Procurando o celular" quando está sozinho. O canto da janela diz como está a nuvem.
+- A revisão explica bem mais erros. Ela diz o que faz o melhor lance e a resposta do adversário: crava, ataca, ameaça mate, protege uma peça, ocupa uma coluna aberta e outros.
+- Cravada, espeto e ataque descoberto entraram nos temas que a revisão indica para treinar.
+- No computador, a revisão volta aos lances que decidiram a partida e pensa neles pelo dobro do tempo.
+- O app do celular fica só na vertical.
+
+### Por dentro
+- `src/nuvem.js` guarda um arquivo só (`progresso.json.gz`) pela API do GitHub e junta com `junta.js`. Se os dois aparelhos gravam juntos, o GitHub recusa o segundo pelo `sha`, e ele lê e junta de novo. `Junta.forma` compara duas cópias, para não gravar sem novidade.
+- `papel` e `deslize`, em `review.js`, escrevem as frases novas. `nota/papel.py` confere cada uma com o python-chess.
+- `eng.decide` escolhe as posições da segunda passada. Medida em `nota/funda.js` e `nota/duas.js`.
+- Ao fechar a janela do computador, o que falta enviar vai antes, em até 8 segundos.
+- Testes novos: `nuvem` e `papel_u`; `janela` confere a nuvem no Electron.
+
 ## 6.1.0 (29/12/2026)
 
 - Sons novos, gravados de verdade, para lance, captura, roque, xeque e promoção.

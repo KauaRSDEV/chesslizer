@@ -215,6 +215,34 @@
     };
   }
 
+  /* o conteúdo sem a ordem nem o aparelho que gravou: duas cópias com a mesma forma têm o mesmo progresso */
+  const forma = d => {
+    const m = d.mentor;
+    const z = d.puzzles;
+    const nome = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+    return txt(
+      {
+        m: [
+          m.done || {},
+          m.tests || {},
+          [...new Set(m.days || [])].sort((x, y) => dia(x) - dia(y)).slice(-400),
+          Object.fromEntries(Object.entries(parcelas(m, d.id)).filter(x => x[1])),
+          m.wl || {}
+        ],
+        z: [
+          z.b || null,
+          z.l || [],
+          [...(z.seen || [])].sort(nome),
+          [...(z.made || [])].sort((x, y) => nome(x.id, y.id)),
+          z.day || null
+        ],
+        p: [...d.partidas].sort((x, y) => nome(x.g, y.g)),
+        f: d.fora || {},
+        j: d.mesa || null
+      }
+    );
+  };
+
   /* cópia restaurada: os pontos continuam sendo do aparelho que os ganhou, senão contariam duas vezes quando os dois se encontrassem */
   const adota = (S, id, de) => ({ ...S, ...separa(parcelas(S, de), id) });
 
@@ -230,6 +258,7 @@
     encolhe,
     passo,
     adota,
+    forma,
     parcelas,
     igual,
     soma

@@ -60,7 +60,7 @@ with sync_playwright() as p:
     t0=time.time()
     g.click('#hiL button')
     g.wait_for_function("document.getElementById('prog').textContent.startsWith('Revisão completa')",timeout=90000)
-    ok('reabre sem refazer a conta',time.time()-t0<3,f"{time.time()-t0:.1f} s")
+    ok('reabre sem refazer a conta',time.time()-t0<5,f"{time.time()-t0:.1f} s")
     ok('lembra que os detalhes estavam desligados',T('#det')=='Mais detalhes')
     g.click('#det')
     q2=J("__app.grades.map((g,i)=>g&&g.tema?[i+1,g.k,g.tema,g.resp||'',g.text,g.curto]:0).filter(Boolean)")

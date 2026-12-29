@@ -22,7 +22,7 @@ with sync_playwright() as p:
     ok('mesmo assim dá para usar o celular', m.ate(lambda: J('__mesa.on') and n.is_visible('#abreCam'), 6))
     n.click('#lig')
     ok('ajustes do celular', m.ate(lambda: J("!!__mesa.telaCfg.acha('#sMute')"), 6), n.inner_text('#cE'))
-    ok('avisa que as versões são diferentes', n.is_visible('#cV') and '5.6.0' in n.inner_text('#cV') and '6.0.0' in n.inner_text('#cV'), n.inner_text('#cV'))
+    ok('avisa que as versões são diferentes', n.is_visible('#cV') and '5.6.0' in n.inner_text('#cV') and json.load(open(os.path.join(RAIZ, '..', 'package.json')))['version'] in n.inner_text('#cV'), n.inner_text('#cV'))
     n.screenshot(path='pc3_cfg.png')
     n.click('#cD')
     ok('desconectou e voltou ao computador', m.ate(lambda: J("__mesa.fonte") == 'aqui' and not J('__mesa.celOn') and not n.is_visible('#onde'), 6), n.inner_text('#cE'))

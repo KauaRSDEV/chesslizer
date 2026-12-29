@@ -2,7 +2,7 @@
 
 App Android que acompanha uma partida de xadrez jogada num tabuleiro de verdade. A câmera do celular lê as peças, o app anota cada lance, dá uma nota para ele e revisa a partida no fim. Há também um app para Linux, que funciona sozinho e usa a câmera do celular quando os dois estão no mesmo Wi-Fi.
 
-Tudo roda no aparelho, sem conta e sem internet. O que mudou em cada versão está no [HISTORICO.md](HISTORICO.md).
+Tudo roda no aparelho e funciona sem internet. O que mudou em cada versão está no [HISTORICO.md](HISTORICO.md).
 
 ![Revisão de uma partida no computador](docs/revisao.png)
 
@@ -12,6 +12,7 @@ Tudo roda no aparelho, sem conta e sem internet. O que mudou em cada versão est
 - Joga contra você com a [Maia-3](https://github.com/CSSLab/maia-platform-frontend), que imita jogadores humanos de 250 a 2450 de rating. Acima disso, quem joga é o Stockfish.
 - Revisa a partida com o Stockfish: nota de cada lance, precisão, momentos decisivos e um resumo escrito. Diz por que o lance foi um erro, mostra o que outros níveis jogariam ali e indica a lição ou o puzzle do tema.
 - Guarda o histórico, com filtros, evolução da precisão e aberturas. Aceita partidas em PGN.
+- Pode guardar o progresso num repositório privado da sua conta do GitHub, para o celular e o computador usarem o mesmo sem estarem ligados juntos. É opcional.
 - Monta um vídeo animado da partida, com as notas e o som das peças.
 - Tem lições, puzzles e um mentor que explica os lances. Na tela, as peças se arrastam com o dedo.
 - No computador, funciona sem o celular: bot, lições, puzzles, revisão e histórico, com o Stockfish completo. Conectado a ele, mostra a câmera ao vivo e troca as partidas e o progresso. As peças se arrastam com o mouse nas partidas, lições e puzzles. Dá para traçar setas, marcar casas e deixar pré-jogadas prontas contra o bot.

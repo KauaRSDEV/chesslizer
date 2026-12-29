@@ -214,6 +214,25 @@ function abre() {
     win.maximize();
     win.show();
   });
+  // o que ainda não foi para a nuvem vai antes de fechar, com a janela já fora da vista
+  let solta = false;
+  win.on('close', e => {
+    if (solta) return;
+    e.preventDefault();
+    solta = true;
+    const w = win;
+    const nuc = w.webContents.mainFrame.frames.find(f => f.url.startsWith('nucleo:'));
+    w.hide();
+    Promise
+      .race(
+        [
+          nuc ? nuc.executeJavaScript('window.Nuvem && Nuvem.falta() ? Nuvem.troca().then(() => 0) : 0') : 0,
+          new Promise(f => setTimeout(f, 8000))
+        ]
+      )
+      .catch(() => {})
+      .then(() => w.isDestroyed() || w.destroy());
+  });
   win.on('closed', () => { win = null; });
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https:\/\//.test(url)) shell.openExternal(url);
@@ -252,7 +271,8 @@ function abre() {
   win.loadFile(path.join(__dirname, 'pc', 'index.html'));
 }
 
-// só fala com o celular, nunca com a internet
+// da internet, só o progresso na nuvem, quando a pessoa liga (src/nuvem.js). Nada de tráfego do próprio
+// navegador
 for (const k of ['disable-component-update', 'disable-background-networking', 'no-proxy-server']) {
   app.commandLine.appendSwitch(k);
 }

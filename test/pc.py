@@ -67,6 +67,8 @@ class Pc:
         g.click('#cfgX')
         cod = json.loads(s.m.j.info)['code']
         n.click('#lig')
+        if not n.is_visible('#ip'):
+            n.click('#cD')  # com a nuvem ligada, a barra leva aos ajustes
         n.fill('#ip', '127.0.0.1')
         n.click('#fIp button')
         s.ate(lambda: n.is_visible('#cod'), 6)

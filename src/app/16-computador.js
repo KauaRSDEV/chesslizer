@@ -154,6 +154,7 @@
           l: Object.fromEntries(moves.map((m, i) => [i + 1, niveis.get(m.before)]).filter(x => x[1]))
         }
         : {},
+    nuvem: () => Nuvem.info(),
     progresso: () => Learn.info(),
     partidas: () => ({
       l: view === 'setup' ? Partidas.resumo(Date.now(), Partidas.filtra().slice(0, 5)) : []
@@ -422,6 +423,17 @@
       motor: () => eng.swap(),
       filme: sp => gravar.info ? Filme.Rec.filme(gid, sp) : null,
       prep: window.__ajustes
+    }
+  );
+  Nuvem.init(
+    {
+      dados,
+      recebe,
+      ocupado: () => view === 'play' && !ended(),
+      link: u =>
+        window.NUCLEO ? Elo.link(u)
+          : window.Android && Android.open ? Android.open(u)
+          : window.open(u, '_blank', 'noopener')
     }
   );
 }

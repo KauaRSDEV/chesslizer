@@ -2,6 +2,7 @@
 # APP=/opt/Chesslizer/chesslizer testa o que está instalado
 import json, os, shutil, subprocess, sys, tempfile, time
 from playwright.sync_api import sync_playwright
+from github import CHAVE, GitHub
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 ruim = 0
@@ -103,9 +104,20 @@ with sync_playwright() as p:
         ok('a lição também', k.evaluate("Learn.S.done['pecas-torre']") == 3)
         ps = subprocess.run(['ps', '-o', 'rss=', '--ppid', str(e.pid)], capture_output=True, text=True).stdout.split()
         print('   memória dos processos da janela (MB):', [int(x) // 1024 for x in ps])
-        b.close()
-        e.terminate()
-        e.wait(10)
+        # a nuvem dentro do aplicativo, e o que falta enviar indo embora antes de a janela fechar
+        gh = GitHub()
+        b.contexts[0].route('https://api.github.com/**', gh)
+        k.evaluate(f"Nuvem.entra('{CHAVE}')")
+        ok('nuvem ligada no aplicativo', gh.grava == 1 and k.evaluate("Nuvem.info().est") == 'ok', k.evaluate("Nuvem.info().x"))
+        k.evaluate("(() => { Learn.S.done['pecas-bispo'] = 3; localStorage.setItem('chesslizer-mentor', JSON.stringify(Learn.S)); })()")
+        e.terminate()  # o Electron trata como o X da janela
+        a = time.time()
+        while e.poll() is None and time.time() - a < 12:
+            try:
+                n.wait_for_timeout(100)
+            except Exception:
+                time.sleep(.1)
+        ok('fechar a janela manda o que faltava', gh.grava == 2 and gh.dados()['mentor']['done'].get('pecas-bispo') == 3 and e.poll() is not None, f'{time.time() - a:.1f} s')
     finally:
         if e and e.poll() is None:
             e.kill()

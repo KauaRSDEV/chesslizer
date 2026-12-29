@@ -1,6 +1,6 @@
 # Chesslizer
 
-App Android que lê um tabuleiro de xadrez de verdade pela câmera do celular, classifica os lances e revisa a partida. Tem um app irmão para Linux (Zorin OS), que funciona sozinho e, ligado ao celular pelo Wi-Fi, usa a câmera dele e troca o progresso. É usado com o celular num tripé. Versão atual: **6.1.0**, de 29/12/2026. O que mudou em cada uma está em [HISTORICO.md](HISTORICO.md).
+App Android que lê um tabuleiro de xadrez de verdade pela câmera do celular, classifica os lances e revisa a partida. Tem um app irmão para Linux (Zorin OS), que funciona sozinho e, ligado ao celular pelo Wi-Fi, usa a câmera dele e troca o progresso. É usado com o celular num tripé. Versão atual: **6.2.0**, de 29/12/2026. O que mudou em cada uma está em [HISTORICO.md](HISTORICO.md).
 
 Fale com o dono em português do Brasil. Entregue sempre os instaladores prontos e diga o que foi e o que não foi testado.
 
@@ -29,13 +29,14 @@ Tudo é JavaScript sem framework, num WebView. Não edite `site/`, `pcapp/pc/`, 
 |---|---|
 | `src/app/` | telas, partida, câmera, fila de análise (`eng`), gravação (`gravar`). Um arquivo por assunto, na ordem do número |
 | `src/vision.js`, `malha.js`, `eye.js`, `segue.js`, `pos.js` | câmera: achar o tabuleiro e o lado das brancas, ler as peças, decidir o lance, posição montada |
-| `src/review.js` | classificação dos lances e precisão |
+| `src/review.js` | classificação dos lances, precisão e explicação dos erros. `causa` diz o que o lance perdeu; `papel`, o que faz um lance bom (crava, ataca, protege); `deslize`, o detalhe que uma perda pequena estragou |
 | `src/resumo.js` | resumo da revisão, igual nos dois apps: texto, nota por parte da partida (abertura, tática, estratégia, final), momentos decisivos e desempenho. Só usa o que o motor já calculou |
 | `src/partidas.js` | guarda as 300 últimas partidas, com lances, resultado, precisão e números do resumo; filtros e estatísticas. A análise das 40 últimas revisadas fica guardada à parte (`analise-<código>`, em `src/app/12-revisao.js`), fora da cópia do progresso; as outras são refeitas ao abrir |
 | `src/historico.js` | aba Partidas: totais, evolução, aberturas, lista com filtros e PGN. O computador mostra a mesma tela pelo espelho |
 | `src/filme.js`, `filme.css` | vídeo animado, gravação da câmera e a tela dos dois (WebCodecs e MP4 próprio) |
 | `src/elo.js` | conversa com o computador, vista do celular. No núcleo, troca "celular" por "computador" e "toque" por "clique" nos textos; `data-fiel` deixa o texto como está, `data-mesa` some e `data-pc` traz o texto do computador |
 | `src/junta.js` | junta o progresso de dois aparelhos: lições, pontos, erros, puzzles, partidas e a partida pela metade |
+| `src/nuvem.js` | progresso na nuvem: um arquivo num repositório privado do GitHub do usuário (ver Nuvem) |
 | `src/maia.js`, `bot.js` | bot: Maia-3 até 2450, Stockfish acima disso |
 | `src/arrasta.js` | arrastar peça com o dedo. Só transforma o gesto em dois toques; as regras ficam em quem cuida do tabuleiro |
 | `src/learn/`, `lessons.js` | mentor Brasa e lições. `04-passos.js` julga as respostas |
@@ -71,6 +72,11 @@ A janela começa em `aqui`, passa para `cel` quando o celular abre a câmera ou 
 - `S.wl` e `chesslizer-apagadas` lembram o que saiu da lista de erros e o que foi apagado. Sem eles, a cópia do outro aparelho traria tudo de volta;
 - `node test/junta_u.js` sorteia 300 histórias e confere.
 
+**Nuvem** (`src/nuvem.js`): opcional, cada aparelho lê `progresso.json.gz` do repositório `chesslizer-progresso`, junta com `junta.js` e grava de volta com o `sha` que leu. O GitHub só guarda. Troca ao abrir, ao voltar para o app, 6 s depois de uma mudança (no mínimo 2 min entre gravações, porque cada uma vira um commit), a cada 2 min com o app aberto e ao sair. Cuidados:
+- a chave é do usuário, fica só no `localStorage` (`nuvem`, fora da cópia do progresso) e só vai para `api.github.com`. O computador a passa ao celular quando a pessoa clica em "Ligar a nuvem no celular"; esse trecho viaja pelo Wi-Fi sem criptografia do app;
+- repositório público é recusado, e um arquivo que não é do Chesslizer nunca é sobrescrito;
+- no Android, `MainActivity` só deixa passar `api.github.com`; o resto da internet continua bloqueado para a página.
+
 Quem manda na partida é o lado escolhido; a janela mostra e pede. Mensagens em JSON:
 - do app para a janela: `estado`, `aviso`, `copia`, `motor` (pergunta se há Stockfish), `sf` (texto UCI), `video` (pedaço da gravação) e quadros JPEG em binário;
 - da janela para o app: `{t:'faz', c:...}`, inclusive `motor`, `sf` e `video`. O limite de entrada no celular é 64 KB por mensagem.
@@ -84,6 +90,8 @@ O dono quer o celular bem leve. Não aumente estes limites sem medir no aparelho
 - a câmera não tem modo de descanso: chegou a existir na 5.3 e o dono mandou tirar, porque quer ver sempre ao vivo o que ela está vendo. Não reduza o ritmo da imagem nem da leitura.
 
 Medido no moto g86: 16 lances gastavam 66 s de processador na 5.2 e gastam 12 s; a revisão de uma partida caiu de uns 2 minutos para menos de 20 s. A leitura da câmera gasta uns 2 núcleos o tempo todo; pedir menos imagens por segundo a ela não economizou nada. O notebook, quando conectado, continua com a análise completa.
+
+Só o motor completo faz a segunda passada (`eng.decide`): volta, com o dobro do tempo, às posições em volta dos lances que perderam mais de 0,015 e dos raros. O erro médio da perda contra uma análise de 8 milhões de nós cai de 0,71 para 0,54 ponto em 132 lances, e a nota fica do lado certo (boa ou ruim) em 99,2% deles, contra 97,7%. No motor leve o erro cairia de 2,08 para 1,38, mas com 4,5 vezes mais conta, então o celular ficou como estava.
 
 ### Precisão
 
@@ -109,6 +117,9 @@ node nota/analisa.js nota/reais.json saida.jsonl full 400000 4 14       # o mesm
 node nota/formas.js nota/reais_completo.jsonl                           # compara fórmulas, com validação cruzada
 node nota/escala.js nota/reais_completo.jsonl nota/reais_leve.jsonl     # quanto o leve encolhe
 node nota/concorda.js nota/reais_completo.jsonl nota/reais_leve.jsonl   # quanto os dois motores concordam
+node nota/funda.js ref.jsonl full 3 8000 3                              # análise funda de trechos, como referência; demora
+node nota/duas.js ref.jsonl full medida.jsonl                           # compara jeitos de gastar o motor com a referência
+node nota/papel.js nota/reais_completo.jsonl > p.jsonl && python3 nota/papel.py p.jsonl   # confere as frases da revisão
 ```
 
 `afere.js`, `ajusta.js` e `ajusta2.js` são da calibração antiga, com partidas da Maia contra ela mesma, e não valem mais como alvo.
@@ -119,7 +130,8 @@ node nota/concorda.js nota/reais_completo.jsonl nota/reais_leve.jsonl   # quanto
 
 ## Decisões do dono
 
-- O nome é Chesslizer. Tudo roda no celular ou no computador, sem internet e sem conta.
+- O nome é Chesslizer. Tudo roda no celular ou no computador e funciona sem internet. A única coisa que usa a internet é a nuvem do progresso, que ele pediu e é opcional.
+- O app do celular é só na vertical.
 - O computador funciona sem o celular. Só a câmera depende dele.
 - Os detalhes da revisão têm um botão para esconder, nos dois apps.
 - O relógio só passa a vez quando a câmera vê a peça mexer, nunca quando a voz fala.
@@ -145,7 +157,8 @@ Precisam de `pip install playwright chess opencv-python-headless numpy pillow to
 
 | Teste | Confere |
 |---|---|
-| `npm test` (na raiz) | regras do seguidor de lances (14 casos), junção do progresso e pré-jogadas |
+| `npm test` (na raiz) | regras do seguidor de lances (14 casos), junção do progresso, frases da revisão e pré-jogadas |
+| `nuvem.py` | celular e computador que só se falam pela nuvem, com um GitHub de mentira (`github.py`): ligar, erros de chave, gravação cruzada, sem internet, apagar, passar a chave ao celular |
 | `pc1.py` | o computador sozinho: bot, revisão, lição, puzzles, histórico, ajustes, e nada se perde ao fechar |
 | `pc2.py` | computador e celular usados separados e depois ligados: tudo se junta, o que muda passa, o que é apagado não volta, partida pela metade continua no outro |
 | `pc3.py` | celular com versão antiga, aviso de versões diferentes e o botão Desconectar |
@@ -194,6 +207,8 @@ Scripts de `test/` fora dessa tabela são de versões antigas e podem depender d
 ## Situação
 
 O que cada versão trouxe está em `HISTORICO.md`. Aqui fica o que já foi conferido em aparelho de verdade.
+
+Em 29/12/2026, na 6.2.0: a bateria da tabela passou em navegador simulado, menos `elo4`, `elo9`, `elo10`, `estrelas`, `alternativas`, `telas`, `telasn`, `bot45` e `p123`, que não rodaram. `janela.py` passou no Electron de verdade, com a nuvem. No moto g86, um app de teste alcançou o GitHub (com uma chave falsa, recusada como devia), não alcançou outro endereço e ficou preso na vertical. As 3.074 frases que `papel` escreveu em partidas reais bateram com o python-chess. Falta usar a nuvem com uma conta de verdade.
 
 Em 29/12/2026, na 6.1.0: passaram em navegador simulado as suítes que tocam nos sons, nas partidas, nas lições, na revisão, no vídeo e na troca entre os aparelhos, além de `janela.py` no Electron de verdade. Os sons em si só foram medidos, não ouvidos no celular.
 

@@ -218,12 +218,15 @@
   const troca = fen =>
     fen.split(' ').map((x, i) => i === 1 ? (x === 'w' ? 'b' : 'w') : i === 3 ? '-' : x).join(' ');
 
+  // o rei ataca, mas só ganha o que está sem defesa
+  const forca = k => k === 'k' ? 99 : VAL[k];
+
   /* peças que o lance ataca de uma vez e que valem o golpe: o rei, algo mais caro que o atacante ou algo sem defesa */
   function garfo(Chess, m) {
     /* quem deu o garfo pode ser capturado */
     const c = new Chess(m.after);
     const foe = m.color === 'w' ? 'b' : 'w';
-    const v = VAL[m.promotion || m.piece];
+    const v = forca(m.promotion || m.piece);
     const l = [];
     if (c.attackers(m.to, foe).some(q => {
         const x = c.get(q);
@@ -253,6 +256,270 @@
     const PL = { n: 'nos dois cavalos', b: 'nos dois bispos', r: 'nas duas torres', q: 'nas duas damas' };
     return e2(Object.entries(n).map(([k, q]) => q > 1 ? PL[k] || com('n', k) : com('n', k)));
   };
+
+  /* ---------- para que serve um lance ----------
+     Uma frase curta, conferida no tabuleiro, sobre o que o lance faz: { k: tipo, t: 'que crava o cavalo de c6 na dama' }. Descreve o lance, não
+     promete que seja só por isso que ele é o melhor. Sem nada certo a dizer, devolve null. */
+  const casas = c => c.board().flat().filter(Boolean);
+  const RETAS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  const DIAG = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
+  const raios = t => t === 'r' ? RETAS : t === 'b' ? DIAG : t === 'q' ? [...RETAS, ...DIAG] : [];
+  const aqui = p => `${NAME[p.type]} de ${p.square}`;
+  const nele = p => com('n', p.type);
+
+  // as duas primeiras peças em cada direção de quem anda em linha
+  function linhas(c, de, t) {
+    const x = de.charCodeAt(0);
+    const y = +de[1];
+    return raios(t).map(([dx, dy]) => {
+      const l = [];
+      for (let k = 1; k < 8 && l.length < 2; k++) {
+        const u = x + dx * k;
+        const v = y + dy * k;
+        if (u < 97 || u > 104 || v < 1 || v > 8) break;
+        const q = String.fromCharCode(u) + v;
+        const p = c.get(q);
+        if (p) l.push({ ...p, square: q });
+      }
+      return l;
+    }).filter(l => l.length === 2);
+  }
+
+  const mateEm1 = c => c.moves().find(m => m.endsWith('#'));
+
+  // quanto o lado da vez ganha nessa casa, sem gerar lance nenhum quando ele nem ataca a casa
+  const cai = (Chess, c, q) => c.attackers(q, c.turn()).length ? see(Chess, c.fen(), q) : 0;
+  const papeis = new Map();
+
+  function papel(Chess, m, pv, ant) {
+    // ant: o lance anterior
+    const k = [m.before, m.lan, ant ? ant.lan : '', ...(pv || []).slice(0, 6)].join();
+    if (!papeis.has(k)) {
+      if (papeis.size > 800) papeis.clear();
+      papeis.set(k, acha(Chess, m, pv, ant));
+    }
+    return papeis.get(k);
+  }
+
+  function passado(c, q, cor) {
+    const f = q.charCodeAt(0);
+    return !casas(c).some(
+      p =>
+        p.type === 'p' &&
+        p.color !== cor &&
+        Math.abs(p.square.charCodeAt(0) - f) < 2 &&
+        (cor === 'w' ? +p.square[1] > +q[1] : +p.square[1] < +q[1])
+    );
+  }
+
+  function acha(Chess, m, pv, ant) {
+    // pv: a linha do motor a partir do lance, para não anunciar um ganho que ela desmente
+    const eu = m.color;
+    const foe = eu === 'w' ? 'b' : 'w';
+    const s = eu === 'w' ? 1 : -1;
+    const t = m.promotion || m.piece;
+    if (m.san.endsWith('#')) return null;
+    if (m.promotion) return { k: 'promove', t: 'que promove o peão' };
+    const c0 = new Chess(m.before);
+    const c1 = new Chess(m.after);
+    const xeque = c1.inCheck();
+    const vez = xeque ? null : new Chess(troca(m.after)); // se ele pudesse jogar de novo
+    const antes = c0.inCheck() ? null : new Chess(troca(m.before)); // se o outro jogasse agora
+    const L = playLine(Chess, m.before, pv, 6).san;
+    const fim = L[2 * Math.floor(L.length / 2) - 1];
+    const ganha = fim ? (material(fim.after) - material(m.before)) * s : 0;
+    const segura = cai(Chess, c1, m.to) <= 0; // a peça não cai na casa nova
+    const livre = p => !c1.attackers(p.square, foe).length;
+    const vale = (p, v) => p.type === 'k' || VAL[p.type] > v || livre(p);
+    const alvo = p => p.color === foe && p.type !== 'p';
+    const relativa = n => eu === 'w' ? n : 9 - n;
+    const casa = relativa(+m.to[1]);
+
+    /* mate no ar */
+    if (antes) {
+      const x = mateEm1(antes);
+      if (x && !mateEm1(c1)) return { k: 'evita', t: `que impede ${pt(x).replace('#', '')} mate` };
+    }
+    if (vez) {
+      const x = mateEm1(vez);
+      // se o mate já estava à mão, este lance não criou a ameaça
+      if (x && !mateEm1(c0)) return { k: 'ameacam', t: `que ameaça ${pt(x).replace('#', '')} mate` };
+    }
+
+    /* golpes */
+    const f = garfo(Chess, m);
+    if (f) return { k: 'garfo', t: `garfo ${alvos(f)}` };
+    if (segura) {
+      const era = new Set(linhas(c0, m.from, m.piece).map(([a, b]) => a.square + b.square));
+      for (const [a, b] of linhas(c1, m.to, t)) {
+        if (!alvo(a) || !alvo(b) || era.has(a.square + b.square)) continue;
+        // quem está na frente pode capturar o atacante
+        if (c1.attackers(m.to, foe).includes(a.square)) continue;
+        if (a.type !== 'k' && (b.type === 'k' || (VAL[b.type] > VAL[a.type] && VAL[b.type] > VAL[t]))) {
+          return { k: 'cravada', t: `que crava ${aqui(a)} ${nele(b)}` };
+        }
+        if (
+          (a.type === 'k' || (VAL[a.type] > VAL[t] && VAL[a.type] > VAL[b.type])) &&
+          b.type !== 'k' &&
+          (VAL[b.type] > VAL[t] || livre(b))
+        ) {
+          return {
+            k: 'espeto',
+            t: a.type === 'k'
+              ? `que dá xeque com ${aqui(b)} atrás do rei`
+              : `que ataca ${aqui(a)} com ${NAME[b.type]} logo atrás`
+          };
+        }
+      }
+    }
+    for (const p of casas(c1)) {
+      if (p.color !== eu || p.square === m.to || !raios(p.type).length) continue;
+      const q = casas(c1).find(
+        z =>
+          alvo(z) &&
+          vale(z, VAL[p.type]) &&
+          c1.attackers(z.square, eu).includes(p.square) &&
+          !c0.attackers(z.square, eu).includes(p.square)
+      );
+      if (q && c0.get(p.square)) {
+        return {
+          k: 'descoberto',
+          t: q.type === 'k'
+            ? `que abre xeque ${com('d', p.type)} de ${p.square}`
+            : `que abre o ataque ${com('d', p.type)} de ${p.square} sobre ${aqui(q)}`
+        };
+      }
+    }
+
+    /* material */
+    if (ant && ant.captured && ant.to === m.to) return null; // só retoma o que o outro capturou
+    if (m.captured && ganha >= 1 && cai(Chess, c0, m.to) >= 1) {
+      return { k: 'captura', t: `que ganha ${ganha >= VAL[m.captured] ? UM[m.captured] : 'material'}` };
+    }
+    if (m.captured === 'q' && m.piece === 'q') return { k: 'troca', t: 'que troca as damas' };
+
+    /* socorro: uma peça que ia cair */
+    if (antes) {
+      for (const p of casas(c0)) {
+        if (p.color !== eu || p.type === 'k' || p.type === 'p') continue;
+        if (p.square === m.from) {
+          if (!m.captured && segura && cai(Chess, antes, p.square) >= 2) {
+            return { k: 'foge', t: `que tira ${NAME[p.type]} do ataque` };
+          }
+        } else if (segura && cai(Chess, antes, p.square) >= 2 && cai(Chess, c1, p.square) < 1) {
+          return { k: 'protege', t: `que protege ${aqui(p)}` };
+        }
+      }
+    }
+
+    /* ameaça simples */
+    if (segura) {
+      const a = casas(c1).filter(
+        p =>
+          alvo(p) &&
+          p.type !== 'k' &&
+          c1.attackers(p.square, eu).includes(m.to) &&
+          !c0.attackers(p.square, eu).includes(m.from) &&
+          (VAL[p.type] > forca(t) || livre(p))
+      ).sort((x, y) => VAL[y.type] - VAL[x.type])[0];
+      if (a) {
+        return { k: 'ataca', t: `que ataca ${aqui(a)}${VAL[a.type] <= forca(t) ? ', sem defesa' : ''}` };
+      }
+    }
+
+    /* peões passados */
+    if (m.piece === 'p' && casa >= 5 && segura && passado(c1, m.to, eu)) {
+      return {
+        k: 'passado',
+        t: casa === 7 ? 'que deixa o peão a um passo de promover' : 'que avança o peão passado'
+      };
+    }
+    const para = casas(c1).find(
+      p =>
+        p.type === 'p' &&
+        p.color === foe &&
+        p.square[0] === m.to[0] &&
+        +p.square[1] - +m.to[1] === s &&
+        relativa(+p.square[1]) <= 4 &&
+        passado(c1, p.square, foe)
+    );
+    if (para) return { k: 'para', t: `que para o peão passado de ${para.square}` };
+
+    /* o que se faz numa posição calma */
+    if (m.san.startsWith('O-O')) return { k: 'roque', t: 'que põe o rei em segurança' };
+    if (m.piece === 'r' && !m.captured) {
+      const col = c => q => !casas(c).some(p => p.type === 'p' && p.square[0] === q[0]);
+      if (casa === 7) {
+        return { k: 'setima', t: `que leva a torre à ${eu === 'w' ? 'sétima' : 'segunda'} fileira` };
+      }
+      if (m.to[0] !== m.from[0] && col(c1)(m.to)) {
+        return { k: 'coluna', t: `que ocupa a coluna ${m.to[0]}, aberta` };
+      }
+    }
+    const lance = +m.before.split(' ')[5];
+    if (!m.captured && lance <= 12 && 'nb'.includes(m.piece) && relativa(+m.from[1]) === 1) {
+      return { k: 'desenvolve', t: `que desenvolve ${NAME[m.piece]}` };
+    }
+    if (!m.captured && lance <= 10 && m.piece === 'p' && 'de'.includes(m.to[0]) && casa === 4) {
+      return { k: 'centro', t: 'que ocupa o centro' };
+    }
+    return null;
+  }
+
+  // os que explicam por que se ganha material
+  const FORTE = new Set(
+    ['ameacam', 'garfo', 'cravada', 'espeto', 'descoberto', 'captura', 'ataca', 'promove']
+  );
+
+  // "Td1" vira "Td1, que ocupa a coluna d, aberta"
+  const junto = (Chess, m, pv, ant) => {
+    const p = papel(Chess, m, pv, ant);
+    return p ? `${pt(m.san)}, ${p.t}` : pt(m.san);
+  };
+
+  // o melhor lance, com o que ele faz, a não ser que o lance jogado fizesse a mesma coisa
+  const melhor = (Chess, m, pv, mv, ant) => {
+    const p = papel(Chess, m, pv, ant);
+    const q = p && papel(Chess, mv, null, ant);
+    return p && !(q && q.t === p.t) ? `${pt(m.san)}, ${p.t}` : pt(m.san);
+  };
+
+  /* o que o lance ruim estragou, quando não há golpe nenhum. Só para perda pequena: numa capivarada, um detalhe desses enganaria */
+  function deslize(Chess, mv, r) {
+    const eu = mv.color;
+    const c0 = new Chess(mv.before);
+    const c1 = new Chess(mv.after);
+    const roca = f => (f.split(' ')[2].match(eu === 'w' ? /[KQ]/g : /[kq]/g) || []).length;
+    if (!mv.san.startsWith('O-O') && 'kr'.includes(mv.piece) && roca(mv.before) && !roca(mv.after)) {
+      return 'O rei perde o direito de rocar.';
+    }
+    if (
+      r &&
+      r.captured &&
+      r.to === mv.to &&
+      'nb'.includes(mv.piece) &&
+      mv.captured === 'n' &&
+      mv.piece === 'b' &&
+      casas(c0).filter(p => p.color === eu && p.type === 'b').length === 2
+    ) {
+      return 'Troca um bispo por um cavalo e abre mão do par de bispos.';
+    }
+    if (mv.piece === 'p' && !mv.captured) {
+      const rei = casas(c1).find(p => p.color === eu && p.type === 'k').square;
+      const fila = eu === 'w' ? 1 : 8;
+      if (
+        +rei[1] === fila &&
+        'abcgh'.includes(rei[0]) &&
+        !roca(mv.after) &&
+        Math.abs(rei.charCodeAt(0) - mv.to.charCodeAt(0)) < 2 &&
+        Math.abs(+mv.from[1] - fila) === 1 &&
+        casas(c1).some(p => p.color !== eu && p.type === 'q')
+      ) {
+        return 'O lance tira um peão da frente do próprio rei.';
+      }
+    }
+    return '';
+  }
 
   const corredor = m =>
     m.san.endsWith('#') && 'rq'.includes(m.piece) && m.to[1] === (m.color === 'w' ? '8' : '1');
@@ -323,8 +590,9 @@
         o.k = 'garfo';
         o.t = `Permite ${pt(r.san)}, garfo ${alvos(f)}.`;
       } else if (perdeu <= -2) {
-        o.k = 'conta';
-        o.t = `Depois de ${pt(r.san)}, a sequência custa ${-perdeu} pontos de material.`;
+        const z = papel(Chess, r, e.pv, mv);
+        o.k = z && ['cravada', 'espeto', 'descoberto'].includes(z.k) ? z.k : 'conta';
+        o.t = `Depois de ${z && FORTE.has(z.k) ? junto(Chess, r, e.pv, mv) : pt(r.san)}, a sequência custa ${-perdeu} pontos de material.`;
       }
       if (o.k) o.r = r.from + r.to;
     }
@@ -352,8 +620,11 @@
         k = 'garfop';
         o.bom = `Melhor era ${B}, garfo ${alvos(f)}.`;
       } else if (ganha >= 2 && ganha - Math.max(0, perdeu) >= 2) {
+        const z = papel(Chess, m, top.pv);
         k = 'contap';
-        o.bom = `Melhor era ${B}, que ganha ${ganha} pontos de material.`;
+        o.bom = z && FORTE.has(z.k)
+          ? `Melhor era ${B}, ${z.t}. A sequência ganha ${ganha} pontos de material.`
+          : `Melhor era ${B}, que ganha ${ganha} pontos de material.`;
       }
       if (k && !o.k) o.k = k;
     }
@@ -432,11 +703,18 @@
       } else if (e.mate !== undefined && e.mate * sgn < 0) out.push(`O mate vem em ${Math.abs(e.mate)}.`);
       if (c && c.bom) {
         out.push(c.bom);
-      } else if (bestS) out.push(
-        lostMate ? `Com ${bestS} havia mate em ${wasMate}.` : `Melhor era ${bestS}.`
-      );
-      if (!(c && c.t) && !(e.mate !== undefined && e.mate * sgn < 0) && reply) {
-        out.push(`A resposta mais forte é ${pt(reply.san)}.`);
+      } else if (bestS) {
+        const x = lostMate ? '' : melhor(Chess, best, a.lines[0].pv, mv, moves[i - 1]);
+        out.push(lostMate ? `Com ${bestS} havia mate em ${wasMate}.` : `Melhor era ${x}.`);
+        if (!r.motivo && x !== bestS) r.motivo = `Melhor era ${x}.`;
+      }
+      if (!(c && c.t) && !(e.mate !== undefined && e.mate * sgn < 0)) {
+        const d = !lostMate && r.loss <= 0.12 ? deslize(Chess, mv, reply) : '';
+        if (d) {
+          out.splice(1, 0, d);
+          r.motivo = [d, r.motivo].filter(Boolean).join(' ');
+        }
+        if (reply) out.push(`A resposta mais forte é ${junto(Chess, reply, e.pv, mv)}.`);
       }
     } else if ((r.k === 'excellent' || r.k === 'good') && bestS) {
       out.push(
@@ -511,6 +789,8 @@
     verdict,
     causa,
     garfo,
+    papel,
+    deslize,
     accuracy,
     nota,
     peso,

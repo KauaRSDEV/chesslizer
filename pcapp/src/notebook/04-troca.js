@@ -71,6 +71,11 @@ function achou(c) {
   if (NET.cel && NET.cel.token && !celOn && c.nome === NET.cel.nome && c.ip !== NET.cel.ip) {
     NET.cel.ip = c.ip;
     liga(c.ip, c.porta, c.nome);
+  } else if (
+    NET.quer && !celOn && !NET.ws && NET.foi > 5 && NET.cel && NET.cel.token && c.ip === NET.cel.ip
+  ) {
+    NET.foi = 0;
+    liga(c.ip, c.porta, c.nome);
   }
   lista();
 }
@@ -123,7 +128,7 @@ $('codX').onclick = () => {
   if (NET.ws) NET.ws.close();
 };
 $('lig').onclick = () => {
-  aba = celOn ? 'celular' : 'ligar';
+  aba = celOn || nuvem().on ? 'celular' : 'ligar';
   pinta();
 };
 $('area').addEventListener('keydown', e => {

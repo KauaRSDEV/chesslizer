@@ -440,7 +440,7 @@
       </fieldset>
       <fieldset>
         <legend>Seu progresso</legend>
-        <p class="dim">O app salva sozinho neste celular, sem conta e sem internet. Se for trocar de aparelho ou desinstalar, guarde uma cópia.</p>
+        <p class="dim">O app salva sozinho neste celular. Se for trocar de aparelho ou desinstalar, ligue a nuvem ou guarde uma cópia.</p>
         <div class="row">
           <button id="bkS" class="grow">Salvar uma cópia</button>
           <button id="bkL" class="grow">Restaurar uma cópia</button>
@@ -448,10 +448,29 @@
         </div>
         <p id="bkM" class="dim" aria-live="polite" hidden></p>
       </fieldset>
+      <fieldset id="nuv">
+        <legend>Nuvem</legend>
+        <div id="nvNao" class="col">
+          <p class="dim">Celular e computador guardam o progresso no mesmo lugar, e um não precisa do outro ligado. O lugar é um repositório privado na sua conta do GitHub. Sem internet, o app funciona igual e envia depois.</p>
+          <ol class="pas">
+            <li>Crie o repositório. O nome já vem preenchido e ele precisa ficar privado.<button id="nvR">Criar o repositório</button></li>
+            <li>Crie a chave. Em Repository access, marque "Only select repositories" e escolha chesslizer-progresso. Em Permissions, Contents precisa estar em "Read and write".<button id="nvA">Criar a chave</button></li>
+            <li><label for="nvK">Copie a chave e cole aqui.</label><input id="nvK" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></li>
+          </ol>
+          <button id="nvL">Ligar a nuvem</button>
+        </div>
+        <div id="nvSim" class="col" hidden>
+          <p id="nvC"></p>
+          <p id="nvQ" class="dim" aria-live="polite"></p>
+          <div class="row"><button id="nvT" class="grow">Trocar agora</button><button id="nvD" class="grow">Desligar a nuvem</button></div>
+          <p class="dim">Desligar tira a chave deste aparelho. O progresso continua aqui e no GitHub.</p>
+        </div>
+        <p id="nvM" class="note bad" hidden></p>
+      </fieldset>
       <fieldset id="elo" data-cel hidden>
         <legend>Computador</legend>
         <label class="sw"><input id="eOn" type="checkbox">Conectar com o computador</label>
-        <p class="dim" id="eOff">Com os dois no mesmo Wi-Fi, o que você faz em um aparece no outro: partidas, lições e puzzles. O computador também pode usar a câmera deste celular. Nada passa pela internet.</p>
+        <p class="dim" id="eOff">Com os dois no mesmo Wi-Fi, o que você faz em um aparece no outro: partidas, lições e puzzles. O computador também pode usar a câmera deste celular. Esta conexão não passa pela internet.</p>
         <div id="eBox" class="col" hidden>
           <p id="eN" aria-live="polite"></p>
           <div id="eHave" class="col">
@@ -546,6 +565,7 @@
 <script src="versao.js"></script>
 <script src="save.js"></script>
 <script src="junta.js"></script>
+<script src="nuvem.js"></script>
 <script src="chess.js"></script>
 <script src="data.js"></script>
 <script src="vision.js"></script>

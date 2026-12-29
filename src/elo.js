@@ -273,6 +273,7 @@
   const copia = () => JSON.stringify(K.dados());
 
   function muda() {
+    root.Nuvem.muda();
     if (!K || (!n && !PC)) return;
     clearTimeout(avisa);
     avisa = setTimeout(
@@ -391,6 +392,12 @@
       try { m = JSON.parse(data); } catch { return; }
       if (m.t !== 'faz') return;
       if (m.c === 'sinc') return troca(m);
+      if (m.c === 'chave') {
+        // só o núcleo entrega a chave da nuvem, e só para a janela em volta dele
+        if (PC) send({ t: 'chave', x: root.Nuvem.chave });
+        return;
+      }
+      if (m.c === 'nuvem') return void root.Nuvem.entra(m.x);
       if (m.c === 'sf') return uci(m);
       if (m.c === 'video') return void leva(m);
       if (m.c === 'motor') {
@@ -430,8 +437,8 @@
 
   function init(core) {
     K = core;
-    if (!N) return draw();
     root.Save.muda = muda;
+    if (!N) return draw();
     $('eOn').onchange = e => turn(e.target.checked);
     $('eF').onclick = () => {
       N.linkForget();
@@ -473,6 +480,8 @@
     draw,
     worker,
     muda,
+    passa: () => n && setTimeout(() => n && state(), 20),
+    link: u => send({ t: 'link', x: u }),
     lost: () => {
       setMotor(null);
       setTimeout(() => n && !motor && send({ t: 'motor' }), 60000);
