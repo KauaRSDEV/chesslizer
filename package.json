@@ -1,13 +1,15 @@
 {
   "name": "chesslizer",
-  "version": "5.6.0",
+  "version": "6.0.0",
   "description": "Lê um tabuleiro de xadrez de verdade pela câmera do celular",
   "scripts": {
     "prepara": "bash prepara.sh",
     "site": "node page.js && node pcapp/monta.js",
     "apk": "bash apk/build.sh",
     "deb": "bash pcapp/deb.sh",
-    "test": "node olho/segue_u.js"
+    "test": "node olho/segue_u.js && node test/junta_u.js && node pcapp/anota_u.js",
+    "arruma": "bash arruma/tudo.sh",
+    "versao": "node versao.js"
   },
   "keywords": [],
   "author": "",

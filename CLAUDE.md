@@ -1,6 +1,6 @@
 # Chesslizer
 
-App Android que lê um tabuleiro de xadrez de verdade pela câmera do celular, classifica os lances e revisa a partida. Tem um app irmão para Linux (Zorin OS), ligado ao celular pelo Wi-Fi. É usado com o celular num tripé. Versão atual: **5.6** (versionCode 19), de 28/12/2026.
+App Android que lê um tabuleiro de xadrez de verdade pela câmera do celular, classifica os lances e revisa a partida. Tem um app irmão para Linux (Zorin OS), que funciona sozinho e, ligado ao celular pelo Wi-Fi, usa a câmera dele e troca o progresso. É usado com o celular num tripé. Versão atual: **6.0.0**, de 29/12/2026. O que mudou em cada uma está em [HISTORICO.md](HISTORICO.md).
 
 Fale com o dono em português do Brasil. Entregue sempre os instaladores prontos e diga o que foi e o que não foi testado.
 
@@ -10,55 +10,72 @@ Fale com o dono em português do Brasil. Entregue sempre os instaladores prontos
 bash prepara.sh     # uma vez: dependências, Electron e arquivos gerados
 npm run apk         # Chesslizer.apk
 npm run deb         # chesslizer_<versão>_amd64.deb (Z=0 na frente deixa rápido e maior, bom para teste)
-npm test            # regras do seguidor de lances, sem câmera
+npm test            # regras do seguidor de lances, junção do progresso e pré-jogadas, sem navegador
+npm run arruma      # deixa o código no formato do projeto e confere que ele não mudou
 TESTE=1 npm run apk # Chesslizer-teste.apk: app separado (br.chesslizer.teste), com inspeção ligada, sem tocar no app nem nos dados do usuário
 ```
 
 Sem as ferramentas do Android instaladas, `SDK=<pasta>` aponta para uma cópia extraída dos pacotes `.deb`. `prepara.sh` também corrige os caminhos fixos dos scripts de `test/` e `olho/`. Rode de novo se a pasta mudar de lugar.
 
-Para lançar uma versão, mude nos quatro lugares: `apk/AndroidManifest.xml` (versionCode e versionName), `versao` em `src/app.js`, `pcapp/shell/package.json` e `V=` em `pcapp/deb.sh` (junto com a data do metainfo).
+Para lançar uma versão: `npm run versao 6.1.0`, escreva a seção dela em `HISTORICO.md` e monte os instaladores. O número mora só em `package.json`; `page.js`, `apk/build.sh` e `pcapp/deb.sh` leem de lá, e o versionCode do Android sai dele (6.1.0 vira 60100). Os dois apps levam sempre o mesmo número. A primeira parte sobe quando muda o jeito de usar o app, a segunda quando entra algo novo e a terceira quando só há correções. Sem a seção no histórico a montagem para. A lista de cada seção, antes de "Por dentro", aparece nos Ajustes dos dois apps: escreva para quem usa.
 
 **`apk/chave.jks` assina o app. Sem ela o Android recusa a atualização, e desinstalar apaga o progresso do usuário.** Se o arquivo faltar, `build.sh` para com um aviso; recupere a cópia em vez de criar outra. Não apague e não mande para repositório público (já está no `.gitignore`, portanto precisa de backup à parte). A senha fica em `apk/senha.txt`, também fora do git. SHA-256 do certificado começa com `5541d71a`.
 
 ## Mapa
 
-Tudo é JavaScript sem framework, num WebView. Não edite `site/`, `pcapp/pc/` nem `apk/out/`: são gerados. A exceção é `site/puz.js`, o banco de puzzles, que só `puzzles/build.py` refaz.
+Tudo é JavaScript sem framework, num WebView. Não edite `site/`, `pcapp/pc/`, `pcapp/nucleo/` nem `apk/out/`: são gerados. A exceção é `site/puz.js`, o banco de puzzles, que só `puzzles/build.py` refaz.
 
 | Onde | O que faz |
 |---|---|
-| `src/app.js` | telas, partida, câmera, fila de análise (`eng`), gravação (`gravar`) |
+| `src/app/` | telas, partida, câmera, fila de análise (`eng`), gravação (`gravar`). Um arquivo por assunto, na ordem do número |
 | `src/vision.js`, `malha.js`, `eye.js`, `segue.js`, `pos.js` | câmera: achar o tabuleiro e o lado das brancas, ler as peças, decidir o lance, posição montada |
 | `src/review.js` | classificação dos lances e precisão |
 | `src/resumo.js` | resumo da revisão, igual nos dois apps: texto, nota por parte da partida (abertura, tática, estratégia, final), momentos decisivos e desempenho. Só usa o que o motor já calculou |
-| `src/partidas.js` | guarda as 300 últimas partidas, com lances, resultado, precisão e números do resumo; filtros e estatísticas. A análise é refeita ao abrir |
-| `src/historico.js` | aba Partidas: totais, evolução, aberturas, lista com filtros e PGN. O notebook mostra a mesma tela pelo espelho |
+| `src/partidas.js` | guarda as 300 últimas partidas, com lances, resultado, precisão e números do resumo; filtros e estatísticas. A análise das 40 últimas revisadas fica guardada à parte (`analise-<código>`, em `src/app/12-revisao.js`), fora da cópia do progresso; as outras são refeitas ao abrir |
+| `src/historico.js` | aba Partidas: totais, evolução, aberturas, lista com filtros e PGN. O computador mostra a mesma tela pelo espelho |
 | `src/filme.js`, `filme.css` | vídeo animado, gravação da câmera e a tela dos dois (WebCodecs e MP4 próprio) |
-| `src/elo.js` | conversa com o notebook, vista do celular |
+| `src/elo.js` | conversa com o computador, vista do celular. No núcleo, troca "celular" por "computador" e "toque" por "clique" nos textos; `data-fiel` deixa o texto como está, `data-mesa` some e `data-pc` traz o texto do computador |
+| `src/junta.js` | junta o progresso de dois aparelhos: lições, pontos, erros, puzzles, partidas e a partida pela metade |
 | `src/maia.js`, `bot.js` | bot: Maia-3 até 2450, Stockfish acima disso |
 | `src/arrasta.js` | arrastar peça com o dedo. Só transforma o gesto em dois toques; as regras ficam em quem cuida do tabuleiro |
-| `src/learn.js`, `lessons.js` | mentor Brasa e lições |
+| `src/learn/`, `lessons.js` | mentor Brasa e lições. `04-passos.js` julga as respostas |
 | `src/puzzle.js`, `forge.js` | puzzles, treino do dia e fábrica de puzzles novos |
+| `src/batida.js` | som das peças, calculado na hora: madeira batendo, uma batida por tipo de lance. Usado nos lances da tela, na revisão e na trilha do vídeo |
 | `src/sound.js`, `clock.js`, `save.js` | voz, bipe, vibração, cronômetro e progresso |
 | `apk/src/` | `MainActivity.java` (ponte `window.Android`) e `Link.java` (HTTP e WebSocket na 47800, UDP na 47801) |
-| `pcapp/src/` | página do notebook. `espelho.js` copia as telas do celular; `area.css` as arruma na tela larga |
-| `pcapp/src/anota.js` | setas, casas marcadas e pré-jogadas do notebook: regras e mouse. `notebook.js` desenha e guarda no `localStorage`, por partida e lance |
+| `pcapp/src/` | página do computador. `notebook/` é a lógica, um arquivo por assunto; `espelho.js` copia as telas do app; `area.css` as arruma na tela larga |
+| `pcapp/shell/ponte.js` | primeiro script do núcleo: faz o papel do Android para o app do celular rodar no computador |
+| `pcapp/src/anota.js` | setas, casas marcadas e pré-jogadas do computador: regras e mouse. `notebook/07-marcas.js` desenha e guarda no `localStorage`, por partida e lance |
 | `pcapp/shell/` | janela Electron e processo do Stockfish (`main.js` só aceita comandos UCI de uma lista) |
 | `pcapp/motor/` | Stockfish 19 nativo e rede completa |
-| `gen.js`, `page.js`, `pcapp/monta.js` | geram `site/` e `pcapp/pc/` |
+| `gen.js`, `page.js`, `partes.js`, `pcapp/monta.js` | geram `site/`, `pcapp/pc/` e `pcapp/nucleo/`. `partes.js` junta as pastas `src/app/`, `src/learn/` e `pcapp/src/notebook/` num arquivo cada |
+| `versao.js`, `HISTORICO.md` | número da versão e o que mudou em cada uma |
+| `arruma/` | organizadores de JavaScript, CSS, Java e Python, sem dependências |
 | `art/` | peças, tabuleiro e Brasa (SVG gerado por `pieces.py`, `scene.py`, `stone.py`) |
 | `olho/` | treino das redes da câmera. Em uso: `eye.onnx` (de `net_v6.pt`), `grossa.onnx`, `fina.onnx`, `letra.onnx` |
 | `nota/` | calibração das notas e da precisão com partidas reais (ver Precisão) |
 | `calib/`, `puzzles/` | calibração do bot, conversão da Maia e montagem do banco de puzzles |
 
-Um arquivo novo em `src/` precisa entrar na lista de `page.js` e numa tag em `src/index.html`. Se o notebook também usar, em `pcapp/monta.js` e `pcapp/src/index.html`.
+Um arquivo novo em `src/app/`, `src/learn/` ou `pcapp/src/notebook/` entra sozinho, pela ordem do número. Um arquivo novo direto em `src/` precisa entrar na lista de `page.js` e numa tag em `src/index.html`. Se o computador também usar, em `pcapp/monta.js` e `pcapp/src/index.html`.
 
-### Celular e notebook
+### Celular e computador
 
-O celular manda; o notebook mostra e pede. Mensagens em JSON:
-- celular para notebook: `estado`, `aviso`, `copia`, `motor` (pergunta se há Stockfish), `sf` (texto UCI), `video` (pedaço da gravação) e quadros JPEG em binário;
-- notebook para celular: `{t:'faz', c:...}`, inclusive `motor`, `sf` e `video`. O limite de entrada no celular é 64 KB por mensagem.
+A janela do computador conversa com um de dois lados, com as mesmas mensagens (`pcapp/src/notebook/03-lados.js`):
+- `aqui`, o núcleo: o app do celular inteiro, sem as redes da câmera, num quadro escondido em `nucleo://app/`. Tem o próprio `localStorage`. É por isso que quase tudo que se faz em `src/` já vale no computador;
+- `cel`, o celular pelo Wi-Fi, com a câmera dele.
 
-Com o notebook ligado, `Elo.worker()` imita um Worker e a análise roda lá. Se a conexão cai, o celular volta ao Stockfish leve. O bot usa sempre o motor do celular, porque o rating foi calibrado nele.
+A janela começa em `aqui`, passa para `cel` quando o celular abre a câmera ou começa uma partida (se nada estiver em andamento no computador) e volta sozinha se ele some por uns 9 segundos. Aberta pelo navegador, só existe `cel`.
+
+**Troca do progresso** (`04-troca.js` e `src/junta.js`): o computador pede a cópia dos dois lados (`sinc`), entrega a cada um a do outro, e cada um junta e responde `junto`. Um lado avisa que algo mudou com `mudou`. A conta é a mesma nos dois e dá o mesmo resultado em qualquer ordem e quantas vezes for. Cuidados ao mexer:
+- os pontos são guardados por aparelho (`S.px`), e uma cópia restaurada continua sendo do aparelho que os ganhou, senão contam em dobro;
+- `S.wl` e `chesslizer-apagadas` lembram o que saiu da lista de erros e o que foi apagado. Sem eles, a cópia do outro aparelho traria tudo de volta;
+- `node test/junta_u.js` sorteia 300 histórias e confere.
+
+Quem manda na partida é o lado escolhido; a janela mostra e pede. Mensagens em JSON:
+- do app para a janela: `estado`, `aviso`, `copia`, `motor` (pergunta se há Stockfish), `sf` (texto UCI), `video` (pedaço da gravação) e quadros JPEG em binário;
+- da janela para o app: `{t:'faz', c:...}`, inclusive `motor`, `sf` e `video`. O limite de entrada no celular é 64 KB por mensagem.
+
+Com o Stockfish completo à mão, `Elo.worker()` imita um Worker e a análise roda nele, tanto para o celular quanto para o núcleo. Se a conexão cai, o celular volta ao Stockfish leve. O bot usa sempre o motor leve do app, no celular ou no núcleo, porque o rating foi calibrado nele.
 
 ### Consumo no celular
 
@@ -96,12 +113,19 @@ node nota/concorda.js nota/reais_completo.jsonl nota/reais_leve.jsonl   # quanto
 
 `afere.js`, `ajusta.js` e `ajusta2.js` são da calibração antiga, com partidas da Maia contra ela mesma, e não valem mais como alvo.
 
+### Estrelas das lições
+
+3 estrelas é lição sem nenhum passo contra o aluno; 2, até dois passos; 1, mais que isso. Num passo, a primeira dica é de graça e a segunda custa. Lance que não é o do gabarito passa por `judge` (`04-passos.js`): se perde menos de 70 centésimos ou menos de 4 pontos de chance de vitória (6 quando os dois ganham a partida), vira aviso e não conta como erro. Sem o motor, também não conta. Refazer o passo em "Rever meus erros" devolve a estrela. Conferem isso `estrelas.py`, `estrelas2.py` e `alternativas.py`.
+
 ## Decisões do dono
 
-- O nome é Chesslizer. Tudo roda no celular, sem internet e sem conta.
+- O nome é Chesslizer. Tudo roda no celular ou no computador, sem internet e sem conta.
+- O computador funciona sem o celular. Só a câmera depende dele.
+- Os detalhes da revisão têm um botão para esconder, nos dois apps.
 - O relógio só passa a vez quando a câmera vê a peça mexer, nunca quando a voz fala.
 - Bot é a Maia-3; análise é o Stockfish.
 - Grade, tamanho das casas e lado das brancas são automáticos.
+- As peças têm som ao mexer em tudo que se joga na tela, na revisão e no vídeo animado, e dá para desligar. Com a câmera ligada fica só o bipe, porque a peça de verdade já faz barulho.
 - Aviso de lance inválido é opcional. Voz, bipe e vibração são ajustáveis, e o bipe é alto.
 - O notebook tem o modo só com câmera e tabuleiro, sem dica nem avaliação.
 - Tocar na logo volta ao início nos dois apps.
@@ -121,7 +145,17 @@ Precisam de `pip install playwright chess opencv-python-headless numpy pillow to
 
 | Teste | Confere |
 |---|---|
-| `node olho/segue_u.js` (na raiz) | roque, en passant, promoção, lance inválido: 14 casos ok |
+| `npm test` (na raiz) | regras do seguidor de lances (14 casos), junção do progresso e pré-jogadas |
+| `pc1.py` | o computador sozinho: bot, revisão, lição, puzzles, histórico, ajustes, e nada se perde ao fechar |
+| `pc2.py` | computador e celular usados separados e depois ligados: tudo se junta, o que muda passa, o que é apagado não volta, partida pela metade continua no outro |
+| `pc3.py` | celular com versão antiga, aviso de versões diferentes e o botão Desconectar |
+| `janela.py` | o aplicativo de verdade (Electron, sem tela) com o núcleo, a Maia e o Stockfish completo. `APP=/opt/Chesslizer/chesslizer` testa o instalado |
+| `revisao.py`, `elo14.py [2]` | detalhes da revisão no celular e no computador: motivo do erro, níveis, treino, esconder detalhes, análise guardada |
+| `estrelas.py [lições]`, `estrelas2.py` | quem acerta tudo termina com 3 estrelas; dicas, refazer e rever os erros |
+| `alternativas.py <parte> <de quantas>` | lances tão bons quanto o do gabarito não contam como erro. Demora: divida em 8 partes |
+| `ajustes.py` | a versão e o que mudou |
+| `som.py`, `som2.py` | som das peças no celular e no computador: a batida certa em cada lugar, o botão de desligar, e o vídeo com cada batida no instante do lance |
+| `ANTES=<assets do apk antigo>/ atualiza.py` | gera progresso com uma versão antiga, abre a atual por cima e troca com um computador vazio: nada pode se perder |
 | `learnui.py` | todas as lições, do começo ao fim |
 | `bot45.py 4 0 527 1` e `bot45.py 5 0 84 1` * | partida real contra o bot em tempo real: 92 de 92 e 15 de 15 |
 | `p123.py <parte> <t0> <t1> 1` * | partida das partes 1 a 3 |
@@ -142,31 +176,30 @@ Scripts de `test/` fora dessa tabela são de versões antigas e podem depender d
 
 ## Armadilhas
 
-- O código é denso, com várias instruções por linha. Não ponha `//` no meio de uma linha; use `/* */`. Confira com `new vm.Script`.
+- Uma instrução por linha, até 110 colunas. Depois de editar, rode `npm run arruma`: ele põe no formato e só grava se a árvore do programa for a mesma. Usa o acorn que vem dentro do Node (`--expose-internals`); se um Node novo tirar, troque o `require` pelo pacote `acorn`.
+- Os arquivos de `src/app/`, `src/learn/` e `pcapp/src/notebook/` são pedaços de um arquivo só: compartilham as variáveis, e a ordem do número importa para `const` e `let`.
 - `app.js` roda dentro de um bloco. Para testes, o que precisa ser visto vai em `window.__app`.
+- `pcapp/monta.js` tira o estilo do celular para dentro do espelho trocando `:root` e `body`. Se mudar esses seletores em `style.css`, confira `celular.css`.
+- O núcleo não tem câmera, voz nem vibração. Código novo do app que dependa do Android tem de tolerar a falta (`Sound.native` é nulo lá).
 - `camOff()` tem de zerar a calibração da lição. Esquecer isso causou o erro da tela Aprender na 5.1.
 - O Java compila contra a API 23. Constantes mais novas vão como texto (`"relative_path"`).
+- Num mesmo lance toca um som só: no computador, partidas, lições e puzzles soam pelo núcleo, e a revisão e o vídeo, pela janela. No celular, a batida entra no lugar do bipe de lance.
+- O MP4 da gravação da câmera não tem som, e `acelera` depende disso: ela muda a escala de tempo em posições fixas do arquivo.
 - Codificadores de vídeo de celular pedem lados múltiplos de 16 (`filme.js` já corta).
 - O Electron no Ubuntu 24.04 e Zorin 18 precisa do perfil AppArmor que o `postinst` instala.
 - No Chromium aberto pode faltar H.264; o vídeo cai para VP9.
 
 ## Situação
 
-A 5.6 (28/12/2026) levou o arrastar para o celular, com o dedo, em Jogar, Aprender e Puzzles (`src/arrasta.js`). No notebook nada mudou além do número da versão. Conferido no moto g86, com gestos de verdade pelo app de teste: partida com roque e um puzzle, com o celular deitado.
+O que cada versão trouxe está em `HISTORICO.md`. Aqui fica o que já foi conferido em aparelho de verdade.
 
-A 5.5.1 (28/12/2026) fez a peça subir na mão ao apertar o botão, levou o arrastar para Aprender e Puzzles no notebook e passou a marcar a casa só quando o clique termina. O celular só mudou num ponto: diz ao notebook de quem é a vez na lição (`data-vez` em `#lsB`).
+Em 29/12/2026, na 6.0.0: todas as suítes da tabela passaram em navegador simulado, menos `elo4`, `elo9` (precisam de root), `telas`, `telasn`, `bot45` e `p123`, que não rodaram. `janela.py` passou no Electron de verdade. A leitura quadro a quadro deu os números esperados. No moto g86 foi conferido que o app grava AAC e monta o vídeo com som: 27 segundos de vídeo em 7,5 s, com cada batida no lugar. O pacote instalado no computador passou no `janela.py`. O bot é idêntico ao da 5.6, no código e na rede.
 
-A 5.5 (28/12/2026) trouxe setas, casas marcadas, arrastar peça e pré-jogadas no notebook, e a nota por parte da partida só com 4 lances ou mais. Também corrigiu os botões de navegar na revisão do notebook, que ignoravam o clique em cima do ícone.
-
-A 5.4 (28/12/2026) trouxe a revisão mais completa, a aba Partidas e a revisão dos textos com o humanizer. Bot, câmera e leitura dos lances não mudaram.
-
-Testado na 5.4: as partidas gravadas das partes 2, 3, 4 e 5 em tempo real no Chromium (196 de 196 lances) e, no moto g86, a revisão de `nota/sven.pgn` (97 lances em 27 s, só com o motor leve) e a aba Partidas. Não rodaram `elo4.py` e `elo9.py`, que pedem root.
-
-Em 27/12/2026 a 5.3 foi testada no moto g86 5G (Android 17), pelo app separado `br.chesslizer.teste`, e no Zorin 18. Conferido no aparelho: câmera traseira achando o tabuleiro e o lado das brancas, imagem ao vivo no celular (20 por segundo) e no notebook (8 por segundo), tabuleiro parado sem lance fantasma, partidas contra o bot, revisão com os dois motores, notebook achado e pareado pelo Wi-Fi, codificador de vídeo e os dois vídeos salvos na galeria.
+Falta conferir em aparelho na 6.0.0: a troca de progresso pelo Wi-Fi entre o celular e o computador de verdade, e uma partida inteira com a câmera.
 
 Em 28/12/2026 o dono jogou uma partida inteira na 5.4 diante da câmera, com o notebook ligado: 41 de 41 lances, dois roques, sem dúvida nem correção. Bateria nessa partida (câmera, gravação e envio ao notebook, brilho médio): de 71% para 69% em 7 minutos, com 1% em 2 min 31 s no único intervalo inteiro medido, o que daria umas 4 horas de carga cheia. É pouca amostra.
 
-Falta conferir no aparelho: a bateria numa partida longa, com e sem o notebook.
+Falta conferir no aparelho: a bateria numa partida longa, com e sem o computador.
 
 Não vieram, por tamanho: recortes de treino em `olho/` (uns 6 GB, refeitos por `sim.py`, `gera.py`, `geraq.py`, `p_dados.py` e `b_dados.py`; os últimos usam os quadros reais), a Maia em fp32 (`calib/quant.py` refaz a partir do repositório [maia-platform-frontend](https://github.com/CSSLab/maia-platform-frontend)) e o código do Stockfish. Esse último é a tag `sf_19`, sem alteração:
 

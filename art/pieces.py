@@ -4,21 +4,37 @@
 THEME = {'--piece-light': '#f6f3ec', '--piece-dark': '#1d1d21', '--piece-stroke': '#17110a', '--piece-accent': '#d3a243'}
 v = lambda n: f'var(--piece-{n},{THEME["--piece-"+n]})'
 ST, AC = v('stroke'), v('accent')
-def body(d, w=2.2): return f'<path d="{d}" fill="BODY" stroke="{ST}" stroke-width="{w}" stroke-linejoin="round"/>'
-def shade(d): return f'<path d="{d}" fill="{ST}" opacity="SH"/>'          # lado direito, na sombra
-def light(d): return f'<path d="{d}" fill="#fff" opacity="LT"/>'          # faceta que pega luz
-def gold(d): return f'<path d="{d}" fill="{AC}" stroke="{ST}" stroke-width="1.6" stroke-linejoin="round"/>' # bloco dourado
-def line(d, w=2.4): return f'<path d="{d}" fill="none" stroke="{AC}" stroke-width="{w}" stroke-linejoin="miter" stroke-linecap="butt"/>'
-def dot(x, y, r): return f'<circle cx="{x}" cy="{y}" r="{r}" fill="{AC}" stroke="{ST}" stroke-width="1.6"/>'
-def ring(x, y, rx, ry=None): return f'<ellipse cx="{x}" cy="{y}" rx="{rx}" ry="{ry or rx}" fill="{ST}" fill-opacity="RG" stroke="{AC}" stroke-width="2.200"/>' # taça vazada
-def foot(a=25, x=42.500, y=45, g=39): # dois degraus e o corpo inteiro, do sino com as três taças até o pescoço
-    b = 100 - a; X, G = 100 - x, 100 - g; m = 58 if y < 55 else y; up = f'C{g+1.5} 53 {x} 50 {x} {y}' if y < 55 else ''; dn = f'C{X} 50 {G-1.500} 53 {G} 58' if y < 55 else ''; u2 = f'{X-1} {y+1}C{X-1} 50 {G-2.500} 53 {G-1} 58' if y < 55 else f'{G-1} {y+1}'
+def body(d, w=2.2):
+    return f'<path d="{d}" fill="BODY" stroke="{ST}" stroke-width="{w}" stroke-linejoin="round"/>'
+# lado direito, na sombra
+def shade(d):
+    return f'<path d="{d}" fill="{ST}" opacity="SH"/>'
+# faceta que pega luz
+def light(d):
+    return f'<path d="{d}" fill="#fff" opacity="LT"/>'
+# bloco dourado
+def gold(d):
+    return f'<path d="{d}" fill="{AC}" stroke="{ST}" stroke-width="1.6" stroke-linejoin="round"/>'
+def line(d, w=2.4):
+    return f'<path d="{d}" fill="none" stroke="{AC}" stroke-width="{w}" stroke-linejoin="miter" stroke-linecap="butt"/>'
+def dot(x, y, r):
+    return f'<circle cx="{x}" cy="{y}" r="{r}" fill="{AC}" stroke="{ST}" stroke-width="1.6"/>'
+# taça vazada
+def ring(x, y, rx, ry=None):
+    return f'<ellipse cx="{x}" cy="{y}" rx="{rx}" ry="{ry or rx}" fill="{ST}" fill-opacity="RG" stroke="{AC}" stroke-width="2.200"/>'
+def foot(a=25, x=42.500, y=45, g=39):  # dois degraus e o corpo inteiro, do sino com as três taças até o pescoço
+    b = 100 - a
+    X, G = 100 - x, 100 - g
+    m = 58 if y < 55 else y
+    up = f'C{g+1.5} 53 {x} 50 {x} {y}' if y < 55 else ''
+    dn = f'C{X} 50 {G-1.500} 53 {G} 58' if y < 55 else ''
+    u2 = f'{X-1} {y+1}C{X-1} 50 {G-2.500} 53 {G-1} 58' if y < 55 else f'{G-1} {y+1}'
     return (body(f'M{a+3} 77C{a+3} 69 {g-1} 66 {g} {m}{up}H{X}{dn}C{G+1} 66 {b-3} 69 {b-3} 77Z') + shade(f'M52 {y+1}L{u2}C{G} 66.500 {b-4.300} 69.500 {b-4.100} 76H57C58 69 52 65 52 {y+1}Z')
       + ring(50, 70.500, 4.600) + ring(a+9.600, 72, 2.700, 3.400) + ring(b-9.600, 72, 2.700, 3.400)
       + body(f'M{a+2} 77H{b-2}L{b} 82.500H{a}Z') + gold(f'M{a-1} 82.500H{b+1}V88H{a-1}Z') + shade(f'M52 78H{b-2.700}L{b-1.200} 81.600H52Z') + line(f'M{a+2.200} 79.700H{b-2.200}', 1.500))
-def collar(y, w, h=5): # dois discos: o de cima no corpo, o de baixo em ouro
+def collar(y, w, h=5):  # dois discos: o de cima no corpo, o de baixo em ouro
     return body(f'M{50-w+3} {y}H{50+w-3}L{50+w} {y+h*.55}H{50-w}Z') + gold(f'M{50-w} {y+h*.55}H{50+w}L{50+w-4} {y+h+1}H{50-w+4}Z')
-def branch(x, y, t): # ramos espelhados que sobem do sino
+def branch(x, y, t):  # ramos espelhados que sobem do sino
     return line(f'M50 65.500C50 {(65.5+y)/2+2:.1f} {50-t} {(65.5+y)/2+3:.1f} {50-t} {y}M50 65.500C50 {(65.5+y)/2+2:.1f} {50+t} {(65.5+y)/2+3:.1f} {50+t} {y}', 1.900)
 P = {}
 # peão: a esfera dourada sobre o disco
@@ -32,15 +48,27 @@ P['Q'] = foot(25, 43, 42) + branch(50, 44.500, 3.800) + collar(37, 13) + body('M
 # rei: a taça larga com a tampa e a cruz
 P['K'] = foot(25, 42.5, 42) + branch(50, 44.500, 4) + collar(37, 14) + body('M40.500 37L42 33L35.500 19.500H64.500L58 33L59.500 37Z') + shade('M52 20.500H63L57 33L58.200 36.200H52Z') + line('M37.800 22.500C39 30 48.500 30 50 22.500C51.500 30 61 30 62.200 22.500M42.500 33.300H57.500', 1.900) + gold('M34 16H66L64 21H36Z') + gold('M44 16L46 13.300H54L56 16Z') + gold('M48.200 13.300L47.800 10.300L43 11.500V5.500L47.800 6.700L47.300 3H52.700L52.200 6.700L57 5.500V11.500L52.200 10.300L51.800 13.300Z')
 # cavalo: pescoço em arco, chifre para trás, crina de espinhos e os dentinhos
-def mane(): # fileira de espinhos pequenos em gancho, do alto da cabeça até a base do pescoço
+def mane():  # fileira de espinhos pequenos em gancho, do alto da cabeça até a base do pescoço
     bz = lambda q, t: tuple((1-t)**3*q[0][i] + 3*t*(1-t)**2*q[1][i] + 3*t*t*(1-t)*q[2][i] + t**3*q[3][i] for i in (0, 1))
     A, B = [(48, 21.500), (62, 20.500), (71.500, 31), (71.500, 44)], [(71.500, 44), (71.500, 53), (66.500, 57), (66.500, 64.500)]
-    c = [bz(A, t/60) for t in range(18, 61)] + [bz(B, t/40) for t in range(1, 32)]; d = [0]
-    for a, b in zip(c, c[1:]): d.append(d[-1] + ((a[0]-b[0])**2 + (a[1]-b[1])**2)**.5)
-    at = lambda z: next(q for q, e in zip(c, d) if e >= z - 1e-6); n = 9; o = []
+    c = [bz(A, t/60) for t in range(18, 61)] + [bz(B, t/40) for t in range(1, 32)]
+    d = [0]
+    for a, b in zip(c, c[1:]):
+        d.append(d[-1] + ((a[0]-b[0])**2 + (a[1]-b[1])**2)**.5)
+    at = lambda z: next(q for q, e in zip(c, d) if e >= z - 1e-6)
+    n = 9
+    o = []
     for k in range(n):
-        a, b = at(d[-1]*k/n), at(d[-1]*(k+.920)/n); tx, ty = b[0]-a[0], b[1]-a[1]; L = (tx*tx+ty*ty)**.5; tx, ty = tx/L, ty/L; nx, ny = ty, -tx; m = 5.600
-        T = (a[0]+nx*m-tx*1.200, a[1]+ny*m-ty*1.200); q1 = (b[0]+nx*2.600-tx*.300, b[1]+ny*2.600-ty*.300); q2 = (a[0]+nx*2.400+tx*1.200, a[1]+ny*2.400+ty*1.200); I = (-nx*1.500, -ny*1.500)
+        a, b = at(d[-1]*k/n), at(d[-1]*(k+.920)/n)
+        tx, ty = b[0]-a[0], b[1]-a[1]
+        L = (tx*tx+ty*ty)**.5
+        tx, ty = tx/L, ty/L
+        nx, ny = ty, -tx
+        m = 5.600
+        T = (a[0]+nx*m-tx*1.200, a[1]+ny*m-ty*1.200)
+        q1 = (b[0]+nx*2.600-tx*.300, b[1]+ny*2.600-ty*.300)
+        q2 = (a[0]+nx*2.400+tx*1.200, a[1]+ny*2.400+ty*1.200)
+        I = (-nx*1.500, -ny*1.500)
         o.append(gold(f'M{b[0]+I[0]:.1f} {b[1]+I[1]:.1f}L{b[0]:.1f} {b[1]:.1f}Q{q1[0]:.1f} {q1[1]:.1f} {T[0]:.1f} {T[1]:.1f}Q{q2[0]:.1f} {q2[1]:.1f} {a[0]:.1f} {a[1]:.1f}L{a[0]+I[0]:.1f} {a[1]+I[1]:.1f}Z').replace('1.6"', '1.300"'))
     return ''.join(o)
 HORN = gold('M43.500 25.500C49.500 29.800 57 28.500 59.300 22.500C60.500 19 60 15.500 64 10.500C57.500 11.800 54.600 15.300 53.500 18.800C52 23 48.500 24.700 43.500 25.500Z')
@@ -58,11 +86,14 @@ import re
 def paint(s, c):
     s = s.replace('BODY', v('light' if c == 'w' else 'dark')).replace('SH"', '.2"' if c == 'w' else '.45"').replace('RG"', '.24"' if c == 'w' else '.7"').replace('LT"', '.8"' if c == 'w' else '.16"').replace('"EYE"', '"#c3392b"' if c == 'w' else '"#ff7a2e"')
     return re.sub(r'(\.\d*?)0+(?=[^\d])', lambda m: m[1] if m[1] != '.' else '', s)
-def flat(s): # sem variáveis, para quem não entende CSS (ícone, cena)
+def flat(s):  # sem variáveis, para quem não entende CSS (ícone, cena)
     return re.sub(r'var\(--piece-\w+,(#\w+)\)', r'\1', s)
 def svg(k, c, gid='g', wrap=True, vb='0 0 100 100'):
-    s = paint(P[k] if k in P else BRASA[k], c); return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb}">{s}</svg>' if wrap else flat(s)
+    s = paint(P[k] if k in P else BRASA[k], c)
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb}">{s}</svg>' if wrap else flat(s)
 if __name__ == '__main__':
     for c in 'wb':
-        for k in P: open(f'{c}{k}.svg', 'w').write(svg(k, c))
-    for k in BRASA: open(f'brasa-{k}.svg', 'w').write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="9 4 88 88"><g transform="translate(100 0) scale(-1 1)">{paint(BRASA[k], "b")}</g></svg>')
+        for k in P:
+            open(f'{c}{k}.svg', 'w').write(svg(k, c))
+    for k in BRASA:
+        open(f'brasa-{k}.svg', 'w').write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="9 4 88 88"><g transform="translate(100 0) scale(-1 1)">{paint(BRASA[k], "b")}</g></svg>')

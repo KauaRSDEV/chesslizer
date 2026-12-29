@@ -1,10 +1,13 @@
 # prévia lado a lado, em fundo claro e escuro, com as cores ajustáveis
 from pieces import svg, THEME
-N = dict(K='Rei', Q='Dama', R='Torre', B='Bispo', N='Cavalo', P='Peão'); O = 'KQRBNP'
+N = dict(K='Rei', Q='Dama', R='Torre', B='Bispo', N='Cavalo', P='Peão')
+O = 'KQRBNP'
 row = lambda c, bg: f'<div class="r {bg}">' + ''.join(f'<figure>{svg(k, c)}</figure>' for k in O) + '</div>'
-FEN = ['rnbqkbnr','pppppppp','........','........','........','........','PPPPPPPP','RNBQKBNR']; b = ''
+FEN = ['rnbqkbnr','pppppppp','........','........','........','........','PPPPPPPP','RNBQKBNR']
+b = ''
 for y, l in enumerate(FEN):
-    for x, p in enumerate(l): b += f'<i class="{"l" if (x+y)%2==0 else "d"}">' + ('' if p == '.' else svg(p.upper(), 'w' if p.isupper() else 'b')) + '</i>'
+    for x, p in enumerate(l):
+        b += f'<i class="{"l" if (x+y)%2==0 else "d"}">' + ('' if p == '.' else svg(p.upper(), 'w' if p.isupper() else 'b')) + '</i>'
 lab = {'--piece-light': 'Peças brancas', '--piece-dark': 'Peças pretas', '--piece-stroke': 'Contorno', '--piece-accent': 'Dourado'}
 html = f'''<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Peças do Chesslizer</title><style>
 :root{{{";".join(f"{k}:{v}" for k, v in THEME.items())}}}*{{box-sizing:border-box}}body{{margin:0;background:#161513;color:#efe9de;font:18px/1.4 Georgia,serif;padding:20px 16px 40px;max-width:760px;margin:0 auto}}h1{{font-size:26px;font-weight:500;margin:0 0 16px}}h2{{font-size:18px;font-weight:500;margin:28px 0 10px;color:#b3aca0}}

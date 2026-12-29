@@ -4,18 +4,30 @@
 THEME = {'--piece-light': '#f6f3ec', '--piece-dark': '#1d1d21', '--piece-stroke': '#17110a', '--piece-accent': '#d3a243'}
 v = lambda n: f'var(--piece-{n},{THEME["--piece-"+n]})'
 ST, AC = v('stroke'), v('accent')
-def body(d, w=2.2): return f'<path d="{d}" fill="BODY" stroke="{ST}" stroke-width="{w}" stroke-linejoin="round"/>'
-def shade(d): return f'<path d="{d}" fill="{ST}" opacity="SH"/>'          # lado direito, na sombra
-def light(d): return f'<path d="{d}" fill="#fff" opacity="LT"/>'          # faceta que pega luz
-def gold(d): return f'<path d="{d}" fill="{AC}" stroke="{ST}" stroke-width="1.6" stroke-linejoin="round"/>' # bloco dourado
-def line(d, w=2.4): return f'<path d="{d}" fill="none" stroke="{AC}" stroke-width="{w}" stroke-linejoin="miter" stroke-linecap="butt"/>'
-def dot(x, y, r): return f'<circle cx="{x}" cy="{y}" r="{r}" fill="{AC}" stroke="{ST}" stroke-width="1.6"/>'
-def foot(a=24, bell=(37, 60)): # dois degraus e o sino com as três taças
-    b = 100 - a; x, y = bell; X = 100 - x
+def body(d, w=2.2):
+    return f'<path d="{d}" fill="BODY" stroke="{ST}" stroke-width="{w}" stroke-linejoin="round"/>'
+# lado direito, na sombra
+def shade(d):
+    return f'<path d="{d}" fill="{ST}" opacity="SH"/>'
+# faceta que pega luz
+def light(d):
+    return f'<path d="{d}" fill="#fff" opacity="LT"/>'
+# bloco dourado
+def gold(d):
+    return f'<path d="{d}" fill="{AC}" stroke="{ST}" stroke-width="1.6" stroke-linejoin="round"/>'
+def line(d, w=2.4):
+    return f'<path d="{d}" fill="none" stroke="{AC}" stroke-width="{w}" stroke-linejoin="miter" stroke-linecap="butt"/>'
+def dot(x, y, r):
+    return f'<circle cx="{x}" cy="{y}" r="{r}" fill="{AC}" stroke="{ST}" stroke-width="1.6"/>'
+def foot(a=24, bell=(37, 60)):  # dois degraus e o sino com as três taças
+    b = 100 - a
+    x, y = bell
+    X = 100 - x
     return (body(f'M{a+7} 76L{x} {y}H{X}L{b-7} 76Z') + shade(f'M50 {y+1}H{X-.8}L{b-8.300} 75H50Z')
       + f'<circle cx="50" cy="69.500" r="3.700" fill="none" stroke="{AC}" stroke-width="2.200"/>' + line(f'M{a+10.500} 73.800A3.600 3.600 0 0 0 {a+15.500} 67.500M{b-10.500} 73.800A3.600 3.600 0 0 1 {b-15.500} 67.500', 2)
       + body(f'M{a+4} 76H{b-4}V82H{a+4}Z') + body(f'M{a} 82H{b}V88H{a}Z') + shade(f'M50 77H{b-5}V81H50ZM50 83H{b-1}V87H50Z') + line(f'M{a+5.200} 79H{b-5.200}', 2.200))
-def collar(y, w, h=5): return gold(f'M{50-w} {y}H{50+w}L{50+w-2.500} {y+h}H{50-w+2.500}Z')
+def collar(y, w, h=5):
+    return gold(f'M{50-w} {y}H{50+w}L{50+w-2.500} {y+h}H{50-w+2.500}Z')
 P = {}
 # peão: esfera com meia-lua dourada
 P['P'] = foot(27, (40.500, 63)) + collar(58.500, 11, 4.500) + '<circle cx="50" cy="47.300" r="10.300" fill="BODY" stroke="%s" stroke-width="2.200"/>' % ST + f'<path d="M50 38.100A9.200 9.200 0 0 1 50 56.500A13 13 0 0 0 50 38.100Z" fill="{AC}"/>' + f'<path d="M50 38.100A9.200 9.200 0 0 1 50 56.500" fill="none" stroke="{AC}" stroke-width="1"/>' + light('M43.300 44.500A7.300 7.300 0 0 1 47.500 40.600L47.900 42.800A5 5 0 0 0 45.400 45.300Z')
@@ -42,11 +54,14 @@ import re
 def paint(s, c):
     s = s.replace('BODY', v('light' if c == 'w' else 'dark')).replace('SH"', '.2"' if c == 'w' else '.45"').replace('LT"', '.8"' if c == 'w' else '.16"').replace('"EYE"', '"#c3392b"' if c == 'w' else '"#ff7a2e"')
     return re.sub(r'(\.\d*?)0+(?=[^\d])', lambda m: m[1] if m[1] != '.' else '', s)
-def flat(s): # sem variáveis, para quem não entende CSS (ícone, cena)
+def flat(s):  # sem variáveis, para quem não entende CSS (ícone, cena)
     return re.sub(r'var\(--piece-\w+,(#\w+)\)', r'\1', s)
 def svg(k, c, gid='g', wrap=True, vb='0 0 100 100'):
-    s = paint(P[k] if k in P else BRASA[k], c); return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb}">{s}</svg>' if wrap else flat(s)
+    s = paint(P[k] if k in P else BRASA[k], c)
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb}">{s}</svg>' if wrap else flat(s)
 if __name__ == '__main__':
     for c in 'wb':
-        for k in P: open(f'{c}{k}.svg', 'w').write(svg(k, c))
-    for k in BRASA: open(f'brasa-{k}.svg', 'w').write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 12 90 78"><g transform="translate(100 0) scale(-1 1)">{paint(BRASA[k], "b")}</g></svg>')
+        for k in P:
+            open(f'{c}{k}.svg', 'w').write(svg(k, c))
+    for k in BRASA:
+        open(f'brasa-{k}.svg', 'w').write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 12 90 78"><g transform="translate(100 0) scale(-1 1)">{paint(BRASA[k], "b")}</g></svg>')

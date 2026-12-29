@@ -2,6 +2,7 @@ node_modules/
 site/*
 !site/puz.js
 pcapp/pc/
+pcapp/nucleo/
 apk/out/
 apk/chave.jks
 ferramentas/electron/
@@ -24,6 +25,7 @@ __pycache__/
 *.npy
 test/*.png
 test/*.mp4
+test/*.wav
 test/*.log
 apk/senha.txt
 *.jks

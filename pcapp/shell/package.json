@@ -1,1 +1,9 @@
-{ "name": "chesslizer", "productName": "Chesslizer", "version": "5.6.0", "description": "Acompanha no notebook a partida lida pelo celular", "main": "main.js", "author": "Chesslizer", "license": "AGPL-3.0-only" }
+{
+  "name": "chesslizer",
+  "productName": "Chesslizer",
+  "version": "0.0.0",
+  "description": "Partidas, revisão, lições e puzzles de xadrez no computador",
+  "main": "main.js",
+  "author": "Chesslizer",
+  "license": "AGPL-3.0-only"
+}
