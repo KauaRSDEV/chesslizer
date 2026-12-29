@@ -1,6 +1,6 @@
 {
   "name": "chesslizer",
-  "version": "6.0.0",
+  "version": "6.1.0",
   "description": "Lê um tabuleiro de xadrez de verdade pela câmera do celular",
   "scripts": {
     "prepara": "bash prepara.sh",

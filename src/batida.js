@@ -1,80 +1,98 @@
-/* O som das peças: madeira batendo no tabuleiro, calculada aqui mesmo, sem arquivo de áudio.
-   Cada tipo de lance tem o seu. Vale para os dois apps: o celular chama pelo sound.js, e a revisão do computador, direto. */
+/* Os sons das peças e da partida. As gravações ficam em art/sons e entram aqui na montagem (sons.js).
+   Vale para os dois apps: o celular chama pelo sound.js, e a revisão do computador, direto. */
 (function (root) {
-  /* cada batida: t começo (s), f nota de base (Hz), g força, d quanto dura (s), r quanto tem do estalo inicial */
-  const BATIDAS = {
-    lance: [{ t: 0, f: 410, g: 1, d: 0.045, r: 0.35 }],
-    captura: [{ t: 0, f: 820, g: 0.85, d: 0.022, r: 0.9 }, { t: 0.055, f: 440, g: 1, d: 0.05, r: 0.4 }],
-    roque: [{ t: 0, f: 410, g: 0.9, d: 0.045, r: 0.35 }, { t: 0.13, f: 465, g: 1, d: 0.045, r: 0.35 }],
-    xeque: [{ t: 0, f: 430, g: 1, d: 0.045, r: 0.45 }, { t: 0.085, f: 980, g: 0.7, d: 0.075, r: 0.1 }],
-    promocao: [
-      { t: 0, f: 410, g: 1, d: 0.045, r: 0.35 },
-      { t: 0.09, f: 660, g: 0.6, d: 0.07, r: 0.05 },
-      { t: 0.18, f: 990, g: 0.7, d: 0.1, r: 0.05 }
-    ]
-  };
-  /* como a madeira vibra: [vezes a nota de base, força, vezes a duração] */
-  const MADEIRA = [[1, 1, 1], [2.32, 0.6, 0.6], [3.9, 0.32, 0.4], [6.1, 0.16, 0.25]];
+  const GRAVADOS = '@SONS@';
+  const TAXA = 44100;
 
-  /* as pretas soam um pouco mais graves */
-  const tom = pretas => pretas ? 0.94 : 1;
+  /* a gravação na taxa do aparelho, com uma curva suave entre as amostras */
+  function gravada(tipo, taxa) {
+    const s = atob(GRAVADOS[tipo]);
+    const n = s.length / 2;
 
-  function onda(tipo, taxa, pretas = false) {
-    const k = tom(pretas);
-    const l = BATIDAS[tipo].map(b => ({ ...b, f: b.f * k, d: b.d / k }));
-    const fim = Math.max(...l.map(b => b.t + b.d * 7));
-    const x = new Float32Array(Math.ceil(fim * taxa));
-    let acaso = 7;
-    for (const b of l) {
-      const de = Math.round(b.t * taxa);
-      let antes = 0;
-      for (let i = de; i < x.length; i++) {
-        const t = (i - de) / taxa;
-        let v = 0;
-        for (const [m, a, d] of MADEIRA) {
-          v += a * Math.exp(-t / (b.d * d)) * Math.sin(2 * Math.PI * b.f * m * t);
-        }
-        acaso = (acaso * 16807) % 2147483647;
-        antes += 0.5 * (acaso / 1073741823.5 - 1 - antes);
-        x[i] += b.g * Math.min(1, t / 0.0006) * (v / 2 + b.r * antes * Math.exp(-t / 0.004));
-      }
+    const em = i => {
+      if (i < 0 || i >= n) return 0;
+      const v = s.charCodeAt(i * 2) | s.charCodeAt(i * 2 + 1) << 8;
+      return (v > 32767 ? v - 65536 : v) / 32768;
+    };
+
+    const x = new Float32Array(Math.ceil(n * taxa / TAXA));
+    for (let k = 0; k < x.length; k++) {
+      const p = k * TAXA / taxa;
+      const i = Math.floor(p);
+      const t = p - i;
+      const [a, b, c, d] = [em(i - 1), em(i), em(i + 1), em(i + 2)];
+      x[k] = b + t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a))) / 2;
     }
-    const maior = x.reduce((a, v) => Math.max(a, Math.abs(v)), 0);
-    return x.map(v => v / maior * 0.9);
+    return x;
   }
 
-  /* o tipo pela notação, em inglês ou em português: só os sinais importam */
-  const tipo = (lance, captura) =>
-    /[+#]/.test(lance) ? 'xeque'
-      : lance.includes('=') ? 'promocao'
-      : lance.startsWith('O-O') ? 'roque'
-      : captura || lance.includes('x') ? 'captura'
-      : 'lance';
+  /* todos com volume parecido: olha o pico e também os 50 ms mais fortes, que é o que o ouvido percebe */
+  function onda(tipo, taxa) {
+    const x = gravada(tipo, taxa);
+    const janela = Math.round(taxa / 20);
+    let pico = 0;
+    let soma = 0;
+    let forte = 0;
+    for (let i = 0; i < x.length; i++) {
+      pico = Math.max(pico, Math.abs(x[i]));
+      soma += x[i] * x[i] - (i >= janela ? x[i - janela] * x[i - janela] : 0);
+      forte = Math.max(forte, soma);
+    }
+    const k = Math.min(0.9 / pico, 0.16 / Math.sqrt(forte / janela));
+    return x.map(v => v * k);
+  }
+
+  /* o que toca num lance, pela notação em inglês ou em português: a peça e, se for o caso, o que veio com ela.
+     fim: 'derrota' ou 'empate', quando a partida acabou assim nesse lance */
+  const tipos = (lance, captura, fim) => {
+    const peca = lance.startsWith('O-O') ? 'roque' : captura || lance.includes('x') ? 'captura' : 'lance';
+    const depois = lance.includes('#') ? fim === 'derrota' ? fim : 'mate'
+      : fim === 'empate' ? fim
+      : lance.includes('+') ? 'xeque'
+      : '';
+    return [peca, lance.includes('=') && 'promocao', depois].filter(Boolean);
+  };
+
+  /* o som seguinte espera a última batida do anterior */
+  const PAUSA = 0.11;
+  const ULTIMA = { captura: 0.15, roque: 0.3, promocao: 0.27, tempo: 0.3 };
+
+  function sequencia(quais) {
+    let em = 0;
+    return quais.map(q => {
+      const o = { q, em };
+      em += (ULTIMA[q] || 0) + PAUSA;
+      return o;
+    });
+  }
 
   const prontas = new WeakMap();
 
-  /* toca e devolve quando a batida termina, para o próximo som não cair em cima dela */
-  function toca(ctx, qual, volume = 100, pretas = false) {
+  /* toca um som ou uma sequência, sem começar antes de `desde`. Devolve quando pode entrar o próximo da
+     sequência (segue) e quando tudo termina (fim), no relógio do ctx */
+  function toca(ctx, quais, volume = 100, desde = 0) {
     let l = prontas.get(ctx);
     if (!l) prontas.set(ctx, l = {});
-    const k = qual + (pretas ? '-' : '');
-    if (!l[k]) {
-      const x = onda(qual, ctx.sampleRate, pretas);
-      l[k] = ctx.createBuffer(1, x.length, ctx.sampleRate);
-      l[k].copyToChannel(x, 0);
-    }
-    const s = ctx.createBufferSource();
     const g = ctx.createGain();
-    const em = ctx.currentTime + 0.005;
-    s.buffer = l[k];
-    /* nenhuma batida sai igual à anterior */
-    s.playbackRate.value = 0.98 + Math.random() * 0.04;
+    const t0 = Math.max(ctx.currentTime + 0.005, desde);
+    const r = { segue: t0, fim: t0 };
     g.gain.value = Math.pow(volume / 100, 1.3);
-    s.connect(g).connect(ctx.destination);
-    s.start(em);
-    const ultima = BATIDAS[qual][BATIDAS[qual].length - 1];
-    return em + ultima.t + ultima.d * 2.5;
+    g.connect(ctx.destination);
+    for (const { q, em } of sequencia([].concat(quais))) {
+      if (!l[q]) {
+        const x = onda(q, ctx.sampleRate);
+        l[q] = ctx.createBuffer(1, x.length, ctx.sampleRate);
+        l[q].copyToChannel(x, 0);
+      }
+      const s = ctx.createBufferSource();
+      s.buffer = l[q];
+      s.connect(g);
+      s.start(t0 + em);
+      r.segue = t0 + em + (ULTIMA[q] || 0) + PAUSA;
+      r.fim = t0 + em + s.buffer.duration;
+    }
+    return r;
   }
 
-  root.Batida = { BATIDAS, onda, tipo, toca };
+  root.Batida = { onda, tipos, sequencia, toca };
 })(typeof self === 'undefined' ? globalThis : self);

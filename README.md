@@ -51,6 +51,8 @@ O que vem junto tem licença própria:
 |---|---|
 | Stockfish 19 (`pcapp/motor/`, código na tag [`sf_19`](https://github.com/official-stockfish/Stockfish/tree/sf_19)) | GPLv3 |
 | Maia-3 (`maia/`) | AGPLv3 |
+| Sons das peças e da partida (`art/sons/`), do [PyChess](https://github.com/pychess/pychess) | GPLv3 |
+| Sons de xeque, promoção, lance inválido e relógio (`art/sons/`), do [Freesound](https://freesound.org) | CC0 |
 | Puzzles e nomes de aberturas do Lichess | CC0 |
 | Fontes Grenze e Grenze Gotisch | OFL |
 | three.js e chess.js | MIT e BSD-2-Clause |

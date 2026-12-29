@@ -34,7 +34,7 @@
     $('oPitch').textContent = S.pitch < 0.85 ? 'Grave' : S.pitch > 1.15 ? 'Agudo' : 'Natural';
     $('oVol').textContent = S.vol + '%';
     $('evs').innerHTML =
-      '<span class="h"></span><span class="h">Voz</span><span class="h">Bipe</span><span class="h">Vibra</span><span class="h"></span>' +
+      '<span class="h"></span><span class="h">Voz</span><span class="h">Som</span><span class="h">Vibra</span><span class="h"></span>' +
       Object
         .entries(SD.EVENTS)
         .map(
@@ -42,15 +42,18 @@
             `<span>${e.n}</span>` +
             [
               'voz',
-              'bipe',
+              'som',
               'vibração'
             ].map(
-              (n, i) => `<label><input type="checkbox" id="ev-${k}-${i}" data-k="${k}" data-i="${i}"${S.ev[k][i] ? ' checked' : ''} aria-label="${e.n}: ${n}"></label>`
+              (n, i) => `<label><input type="checkbox" id="ev-${k}-${i}" data-k="${k}" data-i="${i}"${ligado(k, i) ? ' checked' : ''} aria-label="${e.n}: ${n}"></label>`
             ).join('') +
             `<button data-try="${k}" aria-label="Testar ${e.n}">Testar</button>`
         )
         .join('');
   }
+
+  // com os sons da partida ligados, a coluna do bipe vale para eles
+  const ligado = (k, i) => i === 1 && SD.doJogo(k) ? !S.fora.includes(k) : S.ev[k][i];
 
   const done = () => {
     SD.apply();
@@ -99,7 +102,7 @@
   $('sPeca').onchange = e => {
     S.pecas = e.target.checked;
     done();
-    SD.peca(null);
+    SD.peca();
   };
   $('sNotes').onchange = e => {
     S.notes = e.target.checked;
@@ -127,12 +130,13 @@
   $('sTone').onchange = e => {
     S.tone = e.target.value;
     done();
-    SD.notify('check', '', 'b');
+    SD.notify('ok', '', 'b');
   };
   $('sVol').onchange = e => {
     S.vol = +e.target.value;
     done();
-    SD.notify('check', '', 'b');
+    SD.peca();
+    SD.notify('ok', '', 'b');
   };
   for (const e of document.querySelectorAll('input[name=sty]')) {
     e.onchange = () => {
@@ -151,16 +155,19 @@
   // ao ligar, já mostra como é
   $('evs').onchange = e => {
     const { k, i } = e.target.dataset;
-    S.ev[k][i] = +e.target.checked;
+    if (i === '1' && SD.doJogo(k)) {
+      S.fora = S.fora.filter(x => x !== k).concat(e.target.checked ? [] : k);
+    } else {
+      S.ev[k][i] = +e.target.checked;
+    }
     SD.save();
     if (e.target.checked) SD.notify(k, SD.EVENTS[k].ex, 'vbx'[i]);
   };
   $('evs').onclick = e => {
     const k = e.target.dataset.try;
     if (!k) return;
-    const v = S.ev[k];
     SD.hush();
-    'vbx'.split('').forEach((c, i) => v[i] && SD.notify(k, SD.EVENTS[k].ex, c));
+    'vbx'.split('').forEach((c, i) => ligado(k, i) && SD.notify(k, SD.EVENTS[k].ex, c));
   };
 
   const said_ = t => {
@@ -199,6 +206,7 @@
     for (const [k, d] of Object.entries(SD.EVENTS)) {
       S.ev[k] = a === '0' ? [d.v, d.b, d.x] : ['v', 'b', 'x'].map(c => +(c === a));
     }
+    S.fora = a === 'v' || a === 'x' ? Object.keys(SD.EVENTS).filter(SD.doJogo) : [];
     done();
   });
   $('vsN').textContent = `Chesslizer ${VERSAO.n}, de ${VERSAO.data}.`;

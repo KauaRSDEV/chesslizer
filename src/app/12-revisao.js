@@ -301,7 +301,8 @@ const goto = i => {
   const era = idx;
   idx = Math.max(0, Math.min(moves.length, i));
   drawReview();
-  if (idx !== era) SD.peca(idx > era ? moves[idx - 1] : null);
+  if (idx > era) SD.peca(moves[idx - 1], fimEm(idx));
+  if (idx < era) SD.peca();
 };
 
 $('graph').onclick = e => {

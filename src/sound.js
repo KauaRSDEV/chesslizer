@@ -53,6 +53,8 @@
   const S = {
     mute: false,
     pecas: true,
+    // avisos que o usuário deixou sem o som do jogo
+    fora: [],
     notes: true,
     fair: true,
     tone: 'sino',
@@ -155,7 +157,9 @@
 
   /* depois de meio minuto quieto, o áudio do aparelho descansa */
   let dorme = 0;
+  let segue = 0;
   let livre = 0;
+  let ultimo = '';
 
   function acorda() {
     ac = ac || new (root.AudioContext || root.webkitAudioContext)();
@@ -168,21 +172,49 @@
   function beep(kind) {
     try {
       acorda();
-      // espera a batida da peça, para os dois não se misturarem
+      // o som do mate já é o de acerto
+      if (kind === 'ok' && ultimo === 'mate' && livre > ac.currentTime) return;
+      // espera o som da peça, para os dois não se misturarem
       ring(ac, kind, Math.max(ac.currentTime + 0.02, livre));
     } catch {}
   }
 
-  function bate(qual, pretas) {
-    try { livre = root.Batida.toca(acorda(), qual, S.vol, pretas); } catch {}
+  /* toca sons do jogo (batida.js); os que vêm com um lance entram depois da batida da peça */
+  function bate(quais, desde) {
+    try {
+      const r = root.Batida.toca(acorda(), quais, S.vol, desde);
+      segue = r.segue;
+      livre = r.fim;
+      ultimo = [].concat(quais).pop();
+      return (livre - ac.currentTime) * 1000;
+    } catch {
+      return 0;
+    }
   }
 
-  /* o som de uma peça que andou na tela; sem lance, o de uma peça qualquer */
-  function peca(m) {
-    if (S.mute || !S.pecas) return false;
-    bate(m ? root.Batida.tipo(m.san, m.captured) : 'lance', !!m && m.color === 'b');
-    return true;
+  /* o som de uma peça que andou na tela; sem lance, o de uma peça qualquer.
+     fim: veja Batida.tipos. so: sem o xeque e o fim da partida, que são avisados à parte */
+  function peca(m, fim, so) {
+    if (S.mute || !S.pecas) return;
+    const l = m ? root.Batida.tipos(m.san, m.captured, fim) : ['lance'];
+    bate(l.filter(q => !DE[q] || !so && !S.fora.includes(DE[q])));
   }
+
+  /* acontecimentos que têm som próprio no lugar do bipe */
+  const DO_JOGO = {
+    check: 'xeque',
+    mate: 'mate',
+    draw: 'empate',
+    bad: 'invalido',
+    time: ['tempo', 'tempo', 'tempo'],
+    flag: 'mate'
+  };
+  const DE = { xeque: 'check', mate: 'mate', derrota: 'mate', empate: 'draw' };
+  const doJogo = kind => S.pecas && kind in DO_JOGO;
+
+  // devolve quanto falta (ms) para o som acabar
+  const evento = (kind, qual) =>
+    S.mute || !doJogo(kind) || S.fora.includes(kind) ? 0 : bate(qual || DO_JOGO[kind], segue);
 
   function buzz(kind) {
     const p = EVENTS[kind].p.map((ms, i) => i % 2 ? ms : Math.round(ms * S.buzz));
@@ -191,7 +223,24 @@
     } catch {}
   }
 
+  // fala que espera um som acabar; o que vier depois entra na fila, para não trocar a ordem
+  let espera = 0;
+  let fila = [];
+
+  function fala(ms, text) {
+    fila.push(text);
+    if (espera) return;
+    espera = setTimeout(
+      () => {
+        espera = 0;
+        fila.splice(0).forEach(speak);
+      },
+      ms
+    );
+  }
+
   function speak(text) {
+    if (espera) return void fila.push(text);
     if (native) return void native.speak(text);
     try {
       const u = new SpeechSynthesisUtterance(text);
@@ -205,6 +254,9 @@
   }
 
   function hush() {
+    clearTimeout(espera);
+    espera = 0;
+    fila = [];
     try { native ? native.hush() : speechSynthesis.cancel(); } catch {}
   }
 
@@ -239,13 +291,18 @@
     });
   }
 
-  /* Ponto único por onde passa todo aviso do app */
-  function notify(kind, text, only, semBipe) {
+  /* Ponto único por onde passa todo aviso do app.
+     only: 'v', 'b' ou 'x', para testar uma saída só. o.semBipe: outro som já avisou. o.som: som do jogo no lugar do comum */
+  function notify(kind, text, only, o = {}) {
     if (S.mute && !only) return;
     const [v, b, x] = only ? [only === 'v', only === 'b', only === 'x'] : S.ev[kind];
-    if (b && !semBipe) beep(kind);
+    let falta = 0;
+    if (doJogo(kind)) {
+      if (!only || b) falta = evento(kind, o.som);
+    } else if (b && !o.semBipe) beep(kind);
     if (x) buzz(kind);
-    if (v && text) speak(text);
+    if (!v || !text) return;
+    falta ? fala(Math.min(700, falta), text) : speak(text);
   }
 
   /* ---------- texto falado ---------- */
@@ -282,6 +339,8 @@
     notify,
     bate,
     peca,
+    evento,
+    doJogo,
     ring,
     speak,
     hush,

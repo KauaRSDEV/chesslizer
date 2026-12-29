@@ -359,6 +359,7 @@
       const l = G.legalOf(Chess, fens[fens.length - 1]).filter(x => x.from + x.to === m.u.slice(0, 4));
       if (!l.length) {
         const w = why(fens[fens.length - 1], m.u.slice(0, 2), m.u.slice(2, 4));
+        SD.evento('bad');
         return w[0] ? 'Esse lance não vale. ' + w[0] : '';
       }
       const x = l.find(x => x.promotion === (m.u[4] || (l[0].promotion ? 'q' : undefined))) || l[0];

@@ -53,6 +53,7 @@ function tapBoard(q) {
   }
   if (s.sel && s.sel !== q && !(p && p.color === s.me)) {
     s.sel = null;
+    SD.evento('bad');
     bar('Essa peça não pode ir para lá.', 'not');
     return draw();
   }

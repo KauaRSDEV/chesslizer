@@ -96,9 +96,7 @@ function enter() {
     s.lock = true;
     draw();
     const id = s.id;
-    if (!run.cam) {
-      SD.peca({ san: new Chess(s.fen).inCheck() ? '+' : '', color: s.me === 'w' ? 'b' : 'w' });
-    }
+    if (!run.cam) SD.peca({ san: new Chess(s.fen).inCheck() ? '+' : '' });
     glide(s.hit[0], s.hit[1], 420).then(() => {
       if (s && s.id === id) {
         s.lock = false;
@@ -454,7 +452,7 @@ function put(m, solo) {
   s.hint = 0;
   draw();
   if (!run.cam || run.phase !== 'act') glide(m.from, m.to);
-  if (!run.cam) SD.peca(m);
+  if (!run.cam) SD.peca(m, m.color === s.me ? '' : 'derrota');
 }
 
 function foe() {

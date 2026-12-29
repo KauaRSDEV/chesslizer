@@ -48,7 +48,7 @@ for (const [a, c] of [
   ['pcapp/src/anota.js', 'anota.js'],
   ['src/review.js', 'review.js'],
   ['src/filme.js', 'filme.js'],
-  ['src/batida.js', 'batida.js'],
+  ['site/batida.js', 'batida.js'],
   ['site/chess.js', 'chess.js'],
   ['site/versao.js', 'versao.js']
 ]) {

@@ -12,11 +12,20 @@ const para = n => n === 'Você' ? 'você' : n === 'Brancas' || n === 'Pretas' ? 
 
 /* sem câmera, quem anda é a peça da tela: o som dela fica no lugar do bipe do lance */
 const naTela = () => !camOn && !fromVideo;
-const DE_LANCE = ['move', 'bot', 'check'];
+const DE_LANCE = ['move', 'bot'];
 
-const say = (kind, text) => {
-  if (!fromVideo) SD.notify(kind, text, '', SD.S.pecas && naTela() && DE_LANCE.includes(kind));
+const say = (kind, text, som) => {
+  if (!fromVideo) {
+    SD.notify(kind, text, '', { som, semBipe: SD.S.pecas && naTela() && DE_LANCE.includes(kind) });
+  }
 };
+
+/* como a partida acabou para quem está jogando, no lance `i`: muda o som do último lance */
+const fimEm = i =>
+  i !== moves.length ? ''
+    : result === '1/2-1/2' ? 'empate'
+    : nm(moves[i - 1].color === 'w' ? 'b' : 'w') === 'Você' ? 'derrota'
+    : '';
 
 const DRAW = g =>
   g.isStalemate() ? 'Empate por afogamento'
@@ -31,7 +40,11 @@ function alertMove() {
   const d = DRAW(game);
   const f = SD.fan();
   if (game.isCheckmate()) {
-    say('mate', f ? `Xeque-mate! O reino caiu. Vitória ${de(winner)}` : `Xeque-mate! Vitória ${de(winner)}`);
+    say(
+      'mate',
+      f ? `Xeque-mate! O reino caiu. Vitória ${de(winner)}` : `Xeque-mate! Vitória ${de(winner)}`,
+      loser === 'Você' ? 'derrota' : ''
+    );
   } else if (d) {
     say('draw', d);
   } else if (game.inCheck()) say('check', f ? `Xeque! Perigo ${em(loser)}` : `Xeque ${em(loser)}`);
@@ -94,7 +107,7 @@ let said = -1;
 function sayMove(byBot) {
   const m = moves[moves.length - 1];
   if (m.set) return;
-  if (naTela()) SD.peca(m);
+  if (naTela()) SD.peca(m, '', true);
   if (!byBot) say('move', SD.words(m));
   alertMove();
 }

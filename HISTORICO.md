@@ -6,6 +6,20 @@ Cada versão começa pelo que muda para quem usa. É essa lista que aparece em A
 
 Para lançar uma versão: `npm run versao 6.1.0`, escrever a lista aqui e montar os instaladores. Sem a lista, a montagem para e avisa.
 
+## 6.1.0 (29/12/2026)
+
+- Sons novos, gravados de verdade, para lance, captura, roque, xeque e promoção.
+- O fim da partida tem som próprio: um para o mate ou a vitória, um para a derrota e um para o empate.
+- Lance inválido faz um "bonk", e o relógio faz tique-taque quando faltam 30 e 10 segundos.
+- Os mesmos sons tocam na revisão e no vídeo animado.
+- Nos Ajustes, "Sons das peças e da partida" desliga tudo. Na tabela de avisos do celular, a coluna Som desliga um por um.
+
+### Por dentro
+- As gravações ficam em `art/sons/`, com a origem e a licença de cada uma em `ORIGEM.md`. `sons.js` as junta em `site/batida.js`, sem o grave abaixo de 150 Hz: o som de derrota era quase todo grave e sairia baixo demais.
+- `Batida.tipos` dá os sons de um lance, e `Batida.sequencia` a ordem e a espera entre eles.
+- A voz espera o som acabar, sem trocar a ordem das falas.
+- Teste novo: `som3`.
+
 ## 6.0.0 (29/12/2026)
 
 - O computador funciona sem o celular: partidas na tela, contra o bot ou a dois, lições, puzzles, revisão e histórico. Só a câmera precisa dele.

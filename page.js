@@ -2,6 +2,7 @@
 const fs = require('fs');
 const { GRANDES, junta } = require('./partes.js');
 const versao = require('./versao.js');
+const sons = require('./sons.js');
 const b = (f, t) => `data:${t};base64,` + fs.readFileSync(f).toString('base64');
 const font = (n, f, w) => `@font-face{font-family:'${n}';font-weight:${w};src:url(${b('node_modules/@fontsource/' + f, 'font/woff2')}) format('woff2')}`;
 const map = {
@@ -22,8 +23,8 @@ fs.writeFileSync('site/index.html', h);
 fs.writeFileSync('site/versao.js', `window.VERSAO = ${JSON.stringify(versao.le(), null, 2)};\n`);
 for (const f of [
   'junta.js', 'app.js', 'vision.js', 'segue.js', 'eye.js', 'malha.js', 'pos.js', 'review.js', 'resumo.js',
-  'partidas.js', 'historico.js', 'filme.js', 'batida.js', 'sound.js', 'clock.js', 'bot.js', 'maia.js',
-  'lessons.js', 'learn.js', 'forge.js', 'puzzle.js', 'save.js', 'elo.js', 'arrasta.js'
+  'partidas.js', 'historico.js', 'filme.js', 'sound.js', 'clock.js', 'bot.js', 'maia.js', 'lessons.js',
+  'learn.js', 'forge.js', 'puzzle.js', 'save.js', 'elo.js', 'arrasta.js'
 ]) {
   if (GRANDES[f]) {
     fs.writeFileSync('site/' + f, junta(f));
@@ -31,6 +32,7 @@ for (const f of [
     fs.copyFileSync('src/' + f, 'site/' + f);
   }
 }
+fs.writeFileSync('site/batida.js', sons.batida());
 const D = 'node_modules/onnxruntime-web/dist/';
 for (const [a, b] of [
   [D + 'ort.wasm.min.js', 'ort.js'],

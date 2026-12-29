@@ -13,7 +13,7 @@ def ok(t, v, x=''):
 ESPIA = """void (() => {
   window.__t = [];
   const toca = Batida.toca;
-  Batida.toca = (c, q, v, p) => { __t.push([q + (p ? '-' : ''), v]); return toca(c, q, v, p); };
+  Batida.toca = (c, q, v, d) => { __t.push([[].concat(q).join('+'), v]); return toca(c, q, v, d); };
   const osc = AudioContext.prototype.createOscillator;
   AudioContext.prototype.createOscillator = function () {
     if (!__t.length || __t[__t.length - 1][0] !== 'bipe') __t.push(['bipe', 0]);
@@ -39,12 +39,18 @@ with sync_playwright() as p:
     n.click('#comeca')
     m.ate(lambda: n.is_visible('#jogo'), 6)
     ouve()
-    for a, c, q in (('e2', 'e4', 'lance'), ('d7', 'd5', 'lance-'), ('e4', 'd5', 'captura'), ('d8', 'd5', 'captura-'), ('f1', 'e2', 'lance'), ('d5', 'g2', 'captura-')):
+    for a, c, q in (('e2', 'e4', 'lance'), ('d7', 'd5', 'lance'), ('e4', 'd5', 'captura'), ('d8', 'd5', 'captura'), ('f1', 'e2', 'lance'), ('d5', 'g2', 'captura')):
         n.click(f'#lb [data-s={a}]')
         n.click(f'#lb [data-s={c}]')
         m.gira(.5)
         l = ouve()
         ok(f'partida {a}{c}', l[0] == [q] and l[1] == [] and l[2] == {60}, l)
+    for a, c, q in (('b1', 'b5', ['invalido']), ('e2', 'b5', ['lance', 'xeque'])):
+        n.click(f'#lb [data-s={a}]')
+        n.click(f'#lb [data-s={c}]')
+        m.gira(.6)
+        l = ouve()
+        ok(f'partida {a}{c}', l[0] == q and l[1] == [], l)
     n.click('#fim')
     ok('revisão', m.ate(lambda: n.is_visible('#revisao') and 'Revisad' in n.inner_text('#rq'), 60), n.inner_text('#rq'))
     m.gira(.5)
@@ -55,7 +61,14 @@ with sync_playwright() as p:
     for _ in range(4):
         n.keyboard.press('ArrowRight')
     l = ouve()
-    ok('setas do teclado', l[:2] == ([], ['lance', 'lance-', 'captura', 'captura-']), l)
+    ok('setas do teclado', l[:2] == ([], ['lance', 'lance', 'captura', 'captura']), l)
+    n.click('.nav [data-g="9"]')
+    ouve()
+    n.keyboard.press('ArrowLeft')
+    ouve()
+    n.keyboard.press('ArrowRight')
+    l = ouve()
+    ok('xeque na revisão', l[:2] == ([], ['lance+xeque']), l)
     n.keyboard.press('ArrowLeft')
     l = ouve()
     ok('para trás', l[:2] == ([], ['lance']), l)
@@ -71,7 +84,7 @@ with sync_playwright() as p:
     n.click('.fm-play')
     m.gira(4)
     l = ouve()
-    ok('a prévia toca pela janela', l[0] == [] and l[1][:3] == ['lance', 'lance-', 'captura'], l)
+    ok('a prévia toca pela janela', l[0] == [] and l[1][:3] == ['lance', 'lance', 'captura'], l)
     with n.expect_download(timeout=30000) as dw:
         n.click('.fm-s')
     dw.value.save_as('som2.mp4')
@@ -115,7 +128,7 @@ with sync_playwright() as p:
         m.gira(.2)
     m.gira(1)
     l = ouve()
-    ok('lição: o seu lance e a resposta', l[0] == ['lance', 'lance-'] and l[1] == [], l)
+    ok('lição: o seu lance e a resposta', l[0] == ['lance', 'lance'] and l[1] == [], l)
     ok('sem erros na página', not m.erros, m.erros[:3])
 print('falhas:', ruim)
 sys.exit(1 if ruim else 0)

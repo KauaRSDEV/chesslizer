@@ -161,8 +161,9 @@ const vai = i => {
   idx = i;
   pRevisao();
   if (idx === era || !comSom()) return;
-  const m = idx > era ? jogoR().d.lances[idx - 1] : null;
-  bate(m ? Batida.tipo(m.s, m.k) : 'lance', !!m && m.c === 'b');
+  const { d } = jogoR();
+  const m = idx > era && d.lances[idx - 1];
+  bate(m ? Batida.tipos(m.s, m.k, Filme.fimDe(d, idx)) : 'lance');
 };
 
 document.querySelector('.nav').onclick = e => {

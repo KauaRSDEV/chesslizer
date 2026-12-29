@@ -4,11 +4,11 @@ let audio = null;
 const somDe = () => (temNuc ? lados.aqui : E).ajustes || {};
 const comSom = () => !somDe().mudo && somDe().pecas !== false;
 
-function bate(qual, pretas) {
+function bate(quais) {
   try {
     audio = audio || new AudioContext();
     audio.resume();
-    Batida.toca(audio, qual, temNuc ? somDe().vol : 60, pretas);
+    Batida.toca(audio, quais, temNuc ? somDe().vol : 60);
   } catch {}
 }
 

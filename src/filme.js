@@ -350,7 +350,7 @@
       }
       const x = new Float32Array(Math.min(K, N - i));
       for (const b of l) {
-        const o = ondas[b.q + b.p] || (ondas[b.q + b.p] = root.Batida.onda(b.q, taxa, b.p));
+        const o = ondas[b.q] || (ondas[b.q] = root.Batida.onda(b.q, taxa));
         const de = Math.round(b.t * taxa) - adianta - i;
         for (let k = Math.max(0, -de); k < o.length && de + k < x.length; k++) x[de + k] += o[k];
       }
@@ -764,8 +764,11 @@
     };
 
     /* o som sai quando a peça chega à casa */
-    const batidas = d.lances.map(
-      (m, i) => ({ t: T[i + 1] + 0.12, q: root.Batida.tipo(m.s, m.k), p: m.c === 'b' })
+    const batidas = d.lances.flatMap(
+      (m, i) =>
+        root.Batida.sequencia(root.Batida.tipos(m.s, m.k, fimDe(d, i + 1))).map(
+          b => ({ t: T[i + 1] + 0.12 + b.em, q: b.q })
+        )
     );
     return {
       W,
@@ -778,6 +781,13 @@
       em: i => T[Math.max(0, Math.min(n, i))] + (i ? 0.4 : 0)
     };
   }
+
+  /* como a partida acabou para quem jogou, no lance `i`: muda o som do último lance */
+  const fimDe = (d, i) =>
+    i !== d.lances.length ? ''
+      : d.res === '1/2-1/2' ? 'empate'
+      : d.nomes[d.lances[i - 1].c === 'w' ? 'b' : 'w'] === 'Você' ? 'derrota'
+      : '';
 
   async function animado(d, o, P, anda, para) {
     const era = semHw;
@@ -1186,7 +1196,7 @@
 
   /* ---------- a tela dos vídeos, igual no celular e no notebook ----------
      H: { arte: {pecas, tabuleiro, marca}, partida(), gira(), camera(): dados da gravação ou null, filme(semPausa, anda), salva(blob, nome, anda): texto, envia?(), comSom(): ajuste ligado,
-     bate(tipo, pretas): toca uma batida, onde: 'no celular' } */
+     bate(som): toca um som do jogo, onde: 'no celular' } */
   const ICO = {
     play: '<path d="M7 4.5v15l12-7.5z" fill="currentColor"/>',
     pause: '<path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="3" fill="none"/>'
@@ -1252,7 +1262,7 @@
       ant = n;
       if (q('.fm-b').checked) {
         const b = c.batidas.find(x => x.t > era && x.t <= t);
-        if (b) H.bate(b.q, b.p);
+        if (b) H.bate(b.q);
       }
       if (t >= c.dur) {
         t = c.dur;
@@ -1474,6 +1484,7 @@
     escolhe,
     cine,
     animado,
+    fimDe,
     sonoriza,
     Rec,
     RITMO,

@@ -58,7 +58,7 @@ function flagFall(c) {
   $('res').value = result;
   store();
   const t = `Tempo esgotado. ${draw ? 'Empate, porque não sobrou peça para dar mate' : 'Vitória ' + de(nm(o))}`;
-  say('flag', t);
+  say('flag', t, draw ? 'empate' : nm(c) === 'Você' ? 'derrota' : '');
   ask(null);
   $('stat').textContent = t + '.';
   drawLive();

@@ -1,6 +1,6 @@
 # Chesslizer
 
-App Android que lê um tabuleiro de xadrez de verdade pela câmera do celular, classifica os lances e revisa a partida. Tem um app irmão para Linux (Zorin OS), que funciona sozinho e, ligado ao celular pelo Wi-Fi, usa a câmera dele e troca o progresso. É usado com o celular num tripé. Versão atual: **6.0.0**, de 29/12/2026. O que mudou em cada uma está em [HISTORICO.md](HISTORICO.md).
+App Android que lê um tabuleiro de xadrez de verdade pela câmera do celular, classifica os lances e revisa a partida. Tem um app irmão para Linux (Zorin OS), que funciona sozinho e, ligado ao celular pelo Wi-Fi, usa a câmera dele e troca o progresso. É usado com o celular num tripé. Versão atual: **6.1.0**, de 29/12/2026. O que mudou em cada uma está em [HISTORICO.md](HISTORICO.md).
 
 Fale com o dono em português do Brasil. Entregue sempre os instaladores prontos e diga o que foi e o que não foi testado.
 
@@ -40,7 +40,7 @@ Tudo é JavaScript sem framework, num WebView. Não edite `site/`, `pcapp/pc/`, 
 | `src/arrasta.js` | arrastar peça com o dedo. Só transforma o gesto em dois toques; as regras ficam em quem cuida do tabuleiro |
 | `src/learn/`, `lessons.js` | mentor Brasa e lições. `04-passos.js` julga as respostas |
 | `src/puzzle.js`, `forge.js` | puzzles, treino do dia e fábrica de puzzles novos |
-| `src/batida.js` | som das peças, calculado na hora: madeira batendo, uma batida por tipo de lance. Usado nos lances da tela, na revisão e na trilha do vídeo |
+| `src/batida.js`, `art/sons/`, `sons.js` | sons das peças e da partida (lance, captura, roque, xeque, promoção, mate, derrota, empate, lance inválido e pouco tempo). São gravações escolhidas pelo dono; `sons.js` tira delas o grave que alto-falante de celular não toca e as põe no lugar de `@SONS@` na montagem. Um WAV novo em `art/sons/` com o nome do som passa a valer sozinho; anote a origem em `ORIGEM.md`. `Batida.tipos` diz o que toca em cada lance e `sequencia`, em que ordem e com que espera. Usado nos lances da tela, na revisão e na trilha do vídeo |
 | `src/sound.js`, `clock.js`, `save.js` | voz, bipe, vibração, cronômetro e progresso |
 | `apk/src/` | `MainActivity.java` (ponte `window.Android`) e `Link.java` (HTTP e WebSocket na 47800, UDP na 47801) |
 | `pcapp/src/` | página do computador. `notebook/` é a lógica, um arquivo por assunto; `espelho.js` copia as telas do app; `area.css` as arruma na tela larga |
@@ -125,7 +125,7 @@ node nota/concorda.js nota/reais_completo.jsonl nota/reais_leve.jsonl   # quanto
 - O relógio só passa a vez quando a câmera vê a peça mexer, nunca quando a voz fala.
 - Bot é a Maia-3; análise é o Stockfish.
 - Grade, tamanho das casas e lado das brancas são automáticos.
-- As peças têm som ao mexer em tudo que se joga na tela, na revisão e no vídeo animado, e dá para desligar. Com a câmera ligada fica só o bipe, porque a peça de verdade já faz barulho.
+- As peças têm som ao mexer em tudo que se joga na tela, na revisão e no vídeo animado, e dá para desligar. Com a câmera ligada, o lance lido continua com o bipe, porque a peça de verdade já faz barulho; xeque, fim da partida, lance inválido e pouco tempo têm os mesmos sons nos dois casos.
 - Aviso de lance inválido é opcional. Voz, bipe e vibração são ajustáveis, e o bipe é alto.
 - O notebook tem o modo só com câmera e tabuleiro, sem dica nem avaliação.
 - Tocar na logo volta ao início nos dois apps.
@@ -155,6 +155,7 @@ Precisam de `pip install playwright chess opencv-python-headless numpy pillow to
 | `alternativas.py <parte> <de quantas>` | lances tão bons quanto o do gabarito não contam como erro. Demora: divida em 8 partes |
 | `ajustes.py` | a versão e o que mudou |
 | `som.py`, `som2.py` | som das peças no celular e no computador: a batida certa em cada lugar, o botão de desligar, e o vídeo com cada batida no instante do lance |
+| `som3.py` | sons da partida no celular: mate, derrota, empate, lance inválido e relógio, cada um uma vez só e sem bipe em cima; a voz espera o som acabar |
 | `ANTES=<assets do apk antigo>/ atualiza.py` | gera progresso com uma versão antiga, abre a atual por cima e troca com um computador vazio: nada pode se perder |
 | `learnui.py` | todas as lições, do começo ao fim |
 | `bot45.py 4 0 527 1` e `bot45.py 5 0 84 1` * | partida real contra o bot em tempo real: 92 de 92 e 15 de 15 |
@@ -182,8 +183,9 @@ Scripts de `test/` fora dessa tabela são de versões antigas e podem depender d
 - `pcapp/monta.js` tira o estilo do celular para dentro do espelho trocando `:root` e `body`. Se mudar esses seletores em `style.css`, confira `celular.css`.
 - O núcleo não tem câmera, voz nem vibração. Código novo do app que dependa do Android tem de tolerar a falta (`Sound.native` é nulo lá).
 - `camOff()` tem de zerar a calibração da lição. Esquecer isso causou o erro da tela Aprender na 5.1.
+- Os sons do Chess.com e o tema padrão do Lichess têm direitos autorais e não podem entrar no app.
 - O Java compila contra a API 23. Constantes mais novas vão como texto (`"relative_path"`).
-- Num mesmo lance toca um som só: no computador, partidas, lições e puzzles soam pelo núcleo, e a revisão e o vídeo, pela janela. No celular, a batida entra no lugar do bipe de lance.
+- Num mesmo lance só um lado toca: no computador, partidas, lições e puzzles soam pelo núcleo, e a revisão e o vídeo, pela janela. No celular, a batida entra no lugar do bipe de lance, e os sons de `DO_JOGO` (`sound.js`) no lugar do bipe dos outros avisos, ligados de fábrica. `S.fora` guarda os que o usuário desmarcou na coluna Som dos avisos; o botão "Sons das peças e da partida" desliga todos.
 - O MP4 da gravação da câmera não tem som, e `acelera` depende disso: ela muda a escala de tempo em posições fixas do arquivo.
 - Codificadores de vídeo de celular pedem lados múltiplos de 16 (`filme.js` já corta).
 - O Electron no Ubuntu 24.04 e Zorin 18 precisa do perfil AppArmor que o `postinst` instala.
@@ -193,9 +195,11 @@ Scripts de `test/` fora dessa tabela são de versões antigas e podem depender d
 
 O que cada versão trouxe está em `HISTORICO.md`. Aqui fica o que já foi conferido em aparelho de verdade.
 
+Em 29/12/2026, na 6.1.0: passaram em navegador simulado as suítes que tocam nos sons, nas partidas, nas lições, na revisão, no vídeo e na troca entre os aparelhos, além de `janela.py` no Electron de verdade. Os sons em si só foram medidos, não ouvidos no celular.
+
 Em 29/12/2026, na 6.0.0: todas as suítes da tabela passaram em navegador simulado, menos `elo4`, `elo9` (precisam de root), `telas`, `telasn`, `bot45` e `p123`, que não rodaram. `janela.py` passou no Electron de verdade. A leitura quadro a quadro deu os números esperados. No moto g86 foi conferido que o app grava AAC e monta o vídeo com som: 27 segundos de vídeo em 7,5 s, com cada batida no lugar. O pacote instalado no computador passou no `janela.py`. O bot é idêntico ao da 5.6, no código e na rede.
 
-Falta conferir em aparelho na 6.0.0: a troca de progresso pelo Wi-Fi entre o celular e o computador de verdade, e uma partida inteira com a câmera.
+Falta conferir em aparelho desde a 6.0.0: a troca de progresso pelo Wi-Fi entre o celular e o computador de verdade, e uma partida inteira com a câmera.
 
 Em 28/12/2026 o dono jogou uma partida inteira na 5.4 diante da câmera, com o notebook ligado: 41 de 41 lances, dois roques, sem dúvida nem correção. Bateria nessa partida (câmera, gravação e envio ao notebook, brilho médio): de 71% para 69% em 7 minutos, com 1% em 2 min 31 s no único intervalo inteiro medido, o que daria umas 4 horas de carga cheia. É pouca amostra.
 
@@ -211,4 +215,4 @@ make build ARCH=x86-64-universal COMP=gcc EXTRALDFLAGS="-static -Wl,--allow-mult
 
 ## Licenças
 
-O código do projeto é AGPLv3 (`LICENSE`), escolha do dono em 28/12/2026. Stockfish é GPLv3, Maia-3 é AGPLv3, puzzles e aberturas do Lichess são CC0, fontes Grenze são OFL. Se o app for distribuído para outras pessoas, o código precisa ir junto.
+O código do projeto é AGPLv3 (`LICENSE`), escolha do dono em 28/12/2026. Stockfish é GPLv3, Maia-3 é AGPLv3, os sons do PyChess são GPLv3, os do Freesound são CC0, puzzles e aberturas do Lichess são CC0, fontes Grenze são OFL. Se o app for distribuído para outras pessoas, o código precisa ir junto.

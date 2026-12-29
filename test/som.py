@@ -17,7 +17,7 @@ def ok(t, v, x=''):
 ESPIA = """(() => {
   window.__t = [];
   const toca = Batida.toca;
-  Batida.toca = (c, q, v, p) => { __t.push(q + (p ? '-' : '')); return toca(c, q, v, p); };
+  Batida.toca = (c, q, v, d) => { __t.push([].concat(q).join('+')); return toca(c, q, v, d); };
   const osc = AudioContext.prototype.createOscillator;
   AudioContext.prototype.createOscillator = function () {
     if (__t[__t.length - 1] !== 'bipe') __t.push('bipe');
@@ -37,25 +37,26 @@ with sync_playwright() as p:
         return l
 
     # as ondas: sem estouro, curtas, e cada uma diferente da outra
-    for q in ('lance', 'captura', 'roque', 'xeque', 'promocao'):
+    for q in ('lance', 'captura', 'roque', 'promocao', 'xeque', 'mate', 'derrota', 'empate', 'invalido', 'tempo'):
         x = np.array(J(f"[...Batida.onda('{q}', 48000)]"))
         f = np.abs(np.fft.rfft(x)) ** 2
         cen = (f * np.fft.rfftfreq(len(x), 1 / 48000)).sum() / f.sum()
         perto = np.abs(x[-240:]).max()
-        ok(f'onda {q}', abs(np.abs(x).max() - .9) < .01 and len(x) / 48000 < 1 and perto < .02, f'{len(x) / 48:.0f} ms, centro {cen:.0f} Hz, fim {perto:.4f}')
+        forte = max(np.sqrt((x[i:i + 2400] ** 2).mean()) for i in range(0, max(1, len(x) - 2400), 240)) if len(x) > 2400 else np.sqrt((x ** 2).sum() / 2400)
+        ok(f'onda {q}', np.abs(x).max() < .91 and .1 < forte < .165 and len(x) / 48000 < 2 and perto < .02, f'força {forte:.2f}, {len(x) / 48:.0f} ms, centro {cen:.0f} Hz, fim {perto:.4f}')
 
     # dois jogadores na tela
     g.click('#noCam')
     g.wait_for_timeout(300)
     ouve()
-    for u, q in (('e2e4', 'lance'), ('d7d5', 'lance-'), ('e4d5', 'captura'), ('d8d5', 'captura-'), ('g1f3', 'lance'), ('d5e4', 'xeque-'),
-                 ('f1e2', 'lance'), ('g8f6', 'lance-'), ('e1g1', 'roque')):
+    for u, q in (('e2e4', 'lance'), ('d7d5', 'lance'), ('e4d5', 'captura'), ('d8d5', 'captura'), ('g1f3', 'lance'), ('d5e4', 'xeque'),
+                 ('f1e2', 'lance'), ('g8f6', 'lance'), ('e1g1', 'roque')):
         a, c = u[:2], u[2:]
         g.click(f'#lb [data-s={a}]')
         g.click(f'#lb [data-s={c}]')
         g.wait_for_timeout(350)
         l = ouve()
-        ok(f'partida {u}', l == [q], l)
+        ok(f'partida {u}', l == ([q] if q != 'xeque' else ['lance', 'xeque']), l)
 
     # desligado: volta o bipe do lance lido
     J('__ajustes()')
@@ -89,7 +90,7 @@ with sync_playwright() as p:
     for _ in range(4):
         g.click('#r2')
         l += ouve()
-    ok('revisão, para a frente', l == ['lance', 'lance-', 'captura', 'captura-'], l)
+    ok('revisão, para a frente', l == ['lance', 'lance', 'captura', 'captura'], l)
     g.click('#r1')
     ok('revisão, para trás', ouve() == ['lance'])
     g.click('#r3')
@@ -123,12 +124,13 @@ with sync_playwright() as p:
     ok('a duração não mudou', abs(d['tag'] - d['dur']) < .3, f"{d['tag']:.2f} e {d['dur']:.2f}")
     x = np.array(d['som'], dtype=float) if isinstance(d['som'], list) else np.zeros(1)
     fora = []
-    for q in d['b']:
+    for k, q in enumerate(d['b']):
         i = int(q['t'] * 48000)
+        junto = k and q['t'] - d['b'][k - 1]['t'] < .5
         antes = np.abs(x[max(0, i - 4800):max(1, i - 960)]).max(initial=0)
         l = np.nonzero(np.abs(x[max(0, i - 960):i + 9600]) > 6000)[0]
         at = (l[0] - 960) / 48 if len(l) else 999
-        if antes > 1500 or not -15 < at < 60:
+        if antes > 1500 and not junto or not -15 < at < 60:
             fora.append((round(q['t'], 2), q['q'], round(at), int(antes)))
     ok('cada batida no instante do lance', len(x) > 48000 and not fora, fora or f"{len(d['b'])} batidas")
     w = wave.open('som.wav', 'wb')
@@ -143,7 +145,7 @@ with sync_playwright() as p:
     J("document.querySelector('.fm-play').click()")
     g.wait_for_timeout(4200)
     l = ouve()
-    ok('a prévia toca', l[:3] == ['lance', 'lance-', 'captura'], l)
+    ok('a prévia toca', l[:3] == ['lance', 'lance', 'captura'], l)
     J("document.querySelector('.fm-b').click()")
     g.wait_for_timeout(2500)
     ok('desmarcado, a prévia cala', ouve() == [])
@@ -160,7 +162,7 @@ with sync_playwright() as p:
         n += 1
         solve(g)
         tudo += ouve()
-    ok('lição: peças e acertos', sum(x != 'bipe' for x in tudo) >= 10 and 'bipe' in tudo and any(x.startswith('xeque') for x in tudo), tudo[:16])
+    ok('lição: peças, xeque e mate', len(tudo) >= 10 and any('xeque' in x for x in tudo) and tudo[-1] == 'lance+mate', tudo[:16])
     ok('sem erros na página', not er, er[:3])
     b.close()
 print('falhas:', ruim)
